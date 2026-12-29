@@ -1,5 +1,9 @@
-# KK Inbox
+# GoldBot app
 
-Korangi Kamani ki WhatsApp chats aur leads ka inbox. Ye app OpenBSP ki API par chalti hai.
+Demo gold trading bot ka live page. Sab nakli paisa hai, koi broker nahi.
 
-API key is repo mein nahi hai. Har banda apni key app mein daalta hai aur wo usi device par rehti hai.
+App: https://korangikamani-sys.github.io/Korangi-Kamani-Inbox/
+
+Is repo mein sirf page ka code hai. Data code (link ke `#k=` wala hissa) ke baghair nahi khulta, aur woh code yahan nahi rakha jata.
+
+Purani KK Inbox app `inbox-purana` branch mein hai.

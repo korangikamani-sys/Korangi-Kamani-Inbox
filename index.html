@@ -1,316 +1,154 @@
 <!DOCTYPE html>
-<html lang="ur-Latn">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KK Inbox</title>
-<meta name="claude:search" content="KK Inbox is a WhatsApp-style shared inbox in Roman Urdu for a truck leaf spring maker. A person reads customer chats, marks them as leads, sets a stage and follow-up date, sends ready replies and sees a board and report. Clean white and graphite chat layout with a red accent, similar to WhatsApp Web with a small CRM.">
-<meta name="theme-color" content="#1d1f22">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<html lang="ur-Latn"><head><meta charset="utf-8"><title>GoldBot</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="description" content="Demo gold trading bot, live. Sab nakli paisa hai.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffc629"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GoldBot">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--side:light-dark(#fff,#1b1e21);--wall:light-dark(#efedea,#101214);--ink:light-dark(#1b1d20,#eceef0);--dim:light-dark(#666b72,#9ba1a9);--line:light-dark(#e6e6e4,#2b2f34);--soft:light-dark(#f4f4f2,#24282c);--on:light-dark(#fbeceb,#3a2224);--me:light-dark(#fbdcd9,#5a2529);--red:#d01e26;--redink:light-dark(#b5151d,#ff8d8b);--rail:#1d1f22}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#15130e,#f4f0e3);--mut:light-dark(#625d50,#b4ad9a);--line:light-dark(#e2ded2,#3a362c);--gold:#ffc629;--on:#15130e;--up:light-dark(#0b7a43,#5fd397);--dn:light-dark(#c2331a,#ff8d74)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.45 "Plus Jakarta Sans","Noto Naskh Arabic",system-ui,sans-serif;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
-input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;font-size:16px}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-h1,h2,h3,p{margin:0}h1{font-size:23px;font-weight:700;letter-spacing:-.02em}h2{font-size:18px}h3{font-size:15px;font-weight:600}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}.btn.go{background:var(--red);color:#fff}.btn:disabled{opacity:.5}
-.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--dim)}.ic:hover{background:var(--soft)}
-.dim{color:var(--dim)}.s{font-size:13.5px}label{display:grid;gap:5px;font-size:13.5px;color:var(--dim)}label>*{color:var(--ink)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* login */
-#login{height:100%;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:var(--wall)}
-#login form{width:min(430px,100%);background:var(--bg);border-radius:18px;padding:28px;display:grid;gap:16px}
-#login ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}#login a{color:var(--redink)}
-.logo{width:54px;height:54px;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:23px;letter-spacing:-.04em}
-/* shell */
-#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
-#rail{grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--side);border-top:1px solid var(--line)}
-#rail button{min-height:60px;display:grid;place-items:center;align-content:center;gap:2px;font-size:13px;color:var(--dim);position:relative}
-#rail button[aria-current=page]{color:var(--redink);font-weight:600}
-.view{grid-row:1;display:grid;overflow:hidden}
-#side{display:flex;flex-direction:column;background:var(--side);height:100%}
-.top{padding:14px 16px 8px;display:flex;align-items:center;gap:8px}.top h1{flex:1}
-#q{border:0;background:var(--soft);border-radius:22px;padding-inline:18px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none;flex:none}
-.chip{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:var(--soft);font-weight:500;font-size:14px;color:var(--dim)}.chip[aria-pressed=true]{background:var(--on);color:var(--redink);font-weight:600}
-#list{overflow-y:auto;flex:1;padding-bottom:12px}
-.c{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:0 13px;width:100%;text-align:start;padding:11px 16px;align-items:center}
-.c:hover{background:var(--soft)}.c[aria-current=true]{background:var(--on)}
-.c b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.c .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:14.5px;display:block;unicode-bidi:plaintext;text-align:start}
-.c .t{font-size:13px;color:var(--dim);text-align:end;display:grid;gap:5px;justify-items:end}.c.w b,.c.w .l{color:var(--ink)}.c.w .l{font-weight:500}.c.w .t{color:var(--redink);font-weight:600}
-.dot{width:11px;height:11px;border-radius:50%;background:var(--red)}
-.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;font-size:17px;flex:none}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:9px;white-space:nowrap}
-.tag.naya{background:var(--red);color:#fff}.tag.baat{background:light-dark(#dfe8fb,#24344f);color:light-dark(#23468f,#a9c5ff)}.tag.rate{background:light-dark(#fdebc4,#4a3a14);color:light-dark(#744d00,#ffd981)}.tag.order{background:light-dark(#d5f0dd,#1c4029);color:light-dark(#14602f,#97e3ae)}.tag.nahi{background:var(--soft);color:var(--dim)}.tag.guess{border:1px dashed var(--redink);color:var(--redink);padding-block:0}
-/* chat */
-#chat{display:none;flex-direction:column;background:var(--wall);height:100%}
-#chat header{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--side);border-bottom:1px solid var(--line)}#chat header .av{width:42px;height:42px;font-size:15px}
-#who{flex:1;text-align:start;min-height:44px}#who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#msgs{flex:1;overflow-y:auto;padding:14px max(14px,4%);display:flex;flex-direction:column;gap:4px}
-.d{align-self:center;background:var(--bg);border-radius:9px;padding:3px 12px;font-size:13px;color:var(--dim);margin:10px 0 6px}
-.m{max-width:min(82%,560px);background:var(--bg);border-radius:4px 14px 14px 14px;padding:8px 12px 6px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext;margin-bottom:3px}
-.m.o{align-self:flex-end;background:var(--me);border-radius:14px 4px 14px 14px}.m time{display:block;text-align:end;font-size:13px;color:light-dark(#5d6167,#b3b8be);margin-top:1px}
-.m img{display:block;max-width:100%;max-height:320px;border-radius:9px}.m audio{display:block;width:min(260px,62vw);height:42px}.m .tr{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:14px}.m .btn{min-height:38px}
-#foot{background:var(--side);border-top:1px solid var(--line);padding:8px 10px}
-#send{display:flex;gap:4px;align-items:flex-end}#send textarea{border-radius:22px;background:var(--soft);border-color:transparent;resize:none;height:44px;max-height:130px;padding:10px 16px}
-#send .go{background:var(--red);color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}#mic.rec{background:var(--red);color:#fff}
-.warn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px}.warn p{flex:1 1 220px}
-#ready{max-height:250px;overflow:auto;display:grid}#ready button{text-align:start;padding:10px 12px;border-radius:9px}#ready button:hover{background:var(--soft)}#ready span{display:block;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#empty{display:none;place-items:center;align-content:center;gap:8px;text-align:center;background:var(--wall);padding:24px}
-/* lead */
-#lead{display:none;flex-direction:column;background:var(--side);height:100%;overflow:auto}
-#lead form{padding:6px 18px 24px;display:grid;gap:14px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.seg{display:flex;flex-wrap:wrap;gap:7px}.seg input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.seg label{display:block;color:var(--ink);font-size:14px;font-weight:500;padding:10px 14px;border-radius:10px;background:var(--soft);cursor:pointer}.seg label:has(:checked){background:var(--red);color:#fff}.seg label:has(:focus-visible){outline:2px solid var(--red);outline-offset:2px}
-/* states */
-body.chat #side{display:none}body.chat #chat{display:flex}body.chat #rail{display:none}body.lead #chat{display:none}body.lead #lead{display:flex}
-/* board, report */
-#board,#team,#report,#more{overflow:auto;display:block;padding-bottom:20px}
-.cols{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 16px 16px;align-items:flex-start}
-.col{flex:0 0 min(290px,82vw);scroll-snap-align:center;background:var(--soft);border-radius:14px;padding:12px;display:grid;gap:9px}
-.col header{display:flex;justify-content:space-between;align-items:center}.card{background:var(--bg);border-radius:11px;padding:12px;text-align:start;display:grid;gap:3px;width:100%}.card b{font-weight:600}.late{color:var(--redink);font-weight:600}
-.pad{padding:6px 16px;display:grid;gap:26px;max-width:860px}.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px}.big b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.03em}
-.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:12px;align-items:center;padding:6px 0}.bar i{display:block;height:20px;border-radius:5px;background:var(--red)}.bar span:last-child{text-align:end;font-weight:600}
-.box{display:grid;gap:14px}.box+.box{border-top:1px solid var(--line);padding-top:24px}.box>h2+p{margin-top:-8px}.sw{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:48px;color:var(--ink);font-size:15.5px}.sw input{appearance:none;width:50px;height:30px;min-height:0;border-radius:15px;border:0;background:light-dark(#c9ccd0,#4a4f56);padding:0;flex:none;position:relative;cursor:pointer}.sw input::before{content:"";position:absolute;inset:3px auto 3px 3px;width:24px;border-radius:50%;background:#fff;transition:translate .15s}.sw input:checked{background:var(--red)}.sw input:checked::before{translate:20px}.sw input:disabled{opacity:.45;cursor:default}
-.mate{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:10px}.mate header{display:flex;gap:12px;align-items:center}.mate header>span:nth-child(2){flex:1}.mate ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.mate li button{width:100%;text-align:start;padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.mate li span:last-child{grid-column:1/-1;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.act{display:flex;gap:10px;flex-wrap:wrap}.seg input[type=checkbox]+span{pointer-events:none}details.box summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.tag.to{background:var(--soft);color:var(--ink)}#toast{position:fixed;inset:auto 16px 84px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#1d1f22;color:#fff;border-radius:12px;padding:12px 18px;z-index:9}
-#demo{grid-row:3;background:var(--on);color:var(--redink);text-align:center;font-size:13.5px;padding:6px 12px;font-weight:500}
-@media(min-width:760px){#app{grid-template:minmax(0,1fr) auto/76px minmax(0,1fr)}#rail{grid-area:1/1;grid-template-columns:none;grid-auto-rows:68px;align-content:start;padding-top:12px;background:var(--rail);border:0}#rail button{color:#b4b9bf}#rail button[aria-current=page]{color:#fff}#rail button[aria-current=page]::before{content:"";position:absolute;inset:14px auto 14px 0;width:4px;border-radius:0 4px 4px 0;background:var(--red)}body.chat #rail{display:grid}.view{grid-area:1/2}#demo{grid-column:1/-1;grid-row:2}
-#inbox{grid-template-columns:minmax(280px,360px) minmax(0,1fr)}#side,body.chat #side{display:flex;border-inline-end:1px solid var(--line)}#empty{display:grid}body.chat #empty{display:none}#back{display:none}}
-@media(min-width:1120px){body.lead #inbox{grid-template-columns:minmax(280px,340px) minmax(0,1fr) 350px}body.lead #chat{display:flex}#lead{border-inline-start:1px solid var(--line)}}
-@media(min-width:760px) and (max-width:1119px){body.lead #chat{display:none}}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--gold)}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Schibsted Grotesk",Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:26px}p{margin:0}.m{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
+.band{padding:clamp(28px,5vw,52px) max(16px,5vw)}.in{max-width:1040px;margin:auto}
+.big{font-size:clamp(34px,9vw,56px);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--gold);color:var(--on)}header.hero{padding-top:max(clamp(28px,5vw,52px),env(safe-area-inset-top))}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;font-weight:600}
+.top button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--on);color:#fff;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2459e0;outline-offset:2px}
+.top button:disabled{opacity:.55}h1{font-size:clamp(34px,8.5vw,56px)}#sub{margin-top:10px;font-size:17px;max-width:60ch}
+.split{display:grid;gap:26px 48px;margin-top:26px}@media(min-width:760px){.split{grid-template-columns:4fr 5fr;align-items:center}}
+.cash{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}.cash span{display:block;font-size:15px;font-weight:500}.cash .big{font-size:clamp(28px,7.6vw,44px)}
+#ch{height:clamp(270px,60vw,350px);margin:0;border-radius:14px;background:#ffdc7a}#ch text{paint-order:stroke;stroke:#ffdc7a;stroke-width:5px;stroke-linejoin:round;fill:#15130e;font-weight:600;font-size:14px}#ch .w{fill:#fff;stroke:none}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#0b7a43;margin-right:9px}.dot.x{background:#c2331a}.dot.on{animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}.top div{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 </style>
-</head>
-<body>
-<svg hidden><defs>
-<symbol id="chat-i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="board-i" viewBox="0 0 24 24"><path d="M4 4h4.5v15H4zM10 4h4.5v10H10zM16 4h4v7h-4z"/></symbol><symbol id="rep-i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol><symbol id="set-i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
-<symbol id="team-i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .7 3.200 2.600 3.500 5.500"/></symbol><symbol id="back-i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="x-i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="send-i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6z"/></symbol><symbol id="mic-i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol><symbol id="clip-i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="fast-i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
-</defs></svg>
-
-<main id="login"><form>
-<div class="logo" aria-hidden="true">KK</div>
-<div><h1>KK Inbox</h1><p class="dim">Korangi Kamani ki WhatsApp chats aur leads, ek jagah.</p></div>
-<label>OpenBSP ki API key<input id="key" type="password" autocomplete="off" placeholder="Key yahan paste karo"></label>
-<p id="lerr" role="alert" class="s" style="color:var(--redink)" hidden></p>
-<button class="btn go" id="in">Andar jao</button><button type="button" class="btn" id="try">Pehle namoona dekho</button>
-<div class="s dim" style="display:grid;gap:6px"><p>Key kahan se milegi:</p><ol><li><a href="https://web.openbsp.dev/settings" target="_blank" rel="noopener">OpenBSP ki Settings</a> mein API Keys kholo</li><li>Member wali nayi key banao</li><li>Copy kar ke upar daalo</li></ol><p>Key sirf isi phone ya computer mein rehti hai.</p></div>
-</form></main>
-
-<div id="app" hidden>
-<section id="inbox" class="view">
-<div id="side"><div class="top"><h1>Chats</h1><span id="live" class="s dim" role="status"></span></div>
-<div style="padding:0 16px"><input id="q" type="search" placeholder="Naam ya number dhoondo" aria-label="Chat dhoondo"></div>
-<div class="chips" id="chips"></div><div id="list"></div></div>
-<div id="empty"><h2>Koi chat kholo</h2><p class="dim">Baayein taraf se customer chuno.</p></div>
-<div id="chat"><header><button class="ic" id="back" aria-label="Wapis"><svg class="i"><use href="#back-i"/></svg></button><span id="cav"></span><button id="who"></button><button class="btn" id="mk"></button></header><div id="msgs" tabindex="0" aria-label="Baat cheet"></div><div id="foot"></div></div>
-<aside id="lead" aria-label="Lead"><div class="top"><h2 style="flex:1">Lead ki maloomat</h2><button class="ic" id="lx" aria-label="Band karo"><svg class="i"><use href="#x-i"/></svg></button></div>
-<form><label>Naam<input id="f-name" maxlength="200" required></label><div class="seg" id="f-st" role="radiogroup" aria-label="Marhala"></div>
-<div class="two"><label>Gaari aur model<input id="f-truck" maxlength="80"></label><label>Kamani<input id="f-part" maxlength="80" placeholder="Agli, pichli, helper"></label><label>Tadaad<input id="f-qty" maxlength="30"></label><label>Sheher<input id="f-city" maxlength="60"></label><label>Rate (Rs)<input id="f-rate" inputmode="numeric" maxlength="15"></label><label>Agla rabta<input id="f-next" type="date"></label></div>
-<label>Kis ke zimme<select id="f-who"></select></label><label>Notes<textarea id="f-note" rows="3" maxlength="2500"></textarea></label><button class="btn go">Lead save karo</button></form></aside>
-</section>
-<section id="board" class="view" hidden><div class="top"><h1>Leads</h1></div><div class="cols" id="cols"></div></section>
-<section id="team" class="view" hidden><div class="top"><h1>Team</h1></div><div class="pad" id="tm"></div></section>
-<section id="report" class="view" hidden><div class="top"><h1>Report</h1></div><div class="pad" id="rep"></div></section>
-<section id="more" class="view" hidden><div class="top"><h1>Settings</h1></div><div class="pad" id="acc"></div></section>
-<nav id="rail" aria-label="Hisse"></nav><p id="demo" hidden>Namoona chal raha hai. Naam aur number farzi hain, koi message bahar nahi jata.</p>
-</div>
-<div id="toast" role="status" hidden></div>
-<input id="file" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
+<header class="band hero"><div class="in"><div class="top"><span><i class="dot x" id="dot"></i><span id="state">GoldBot</span></span><div><button id="go">Naya data lao</button></div></div>
+<h1 id="h">Data aa raha hai</h1><p id="sub">Demo trading. Sab nakli paisa hai.</p>
+<div class="split" id="heroBody" hidden><div class="cash" id="cash"></div><svg id="ch" role="img" aria-label="Gold ka live chart"></svg></div></div></header>
+<section class="band" id="codeS" hidden><div class="in"><h2>Apna code daalo</h2><p class="m" style="margin-top:8px;max-width:60ch">Jo link mila tha us ke aakhir mein #k= ke baad wala hissa. Poora link paste karo to bhi chalega.</p>
+<form id="codeF" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px"><label for="code" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Code</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 240px;font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn">Kholo</button></form></div></section>
+<main id="main" hidden>
+<style>.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--gold);color:var(--on);cursor:pointer}.btn:disabled{opacity:.55}.set{background:light-dark(#15130e,#0f0e0a);color:#f4f0e3}.set .bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.set p{margin-top:10px;max-width:60ch;color:#d8d1bd}</style>
+<section class="band set" id="setS" hidden><div class="in"><h2 id="setH">Trade lagte hi phone par alert</h2><p id="setP"></p><div class="bs"><button class="btn" id="on" hidden>Alert on karo</button><button class="btn" id="inst" hidden>App phone par lagao</button><button class="btn" id="cc" hidden>Code copy karo</button></div></div></section>
+<style>
+.list{margin-top:16px;border-top:2px solid var(--ink)}.row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}.row b{font-variant-numeric:tabular-nums}.row p{grid-column:1/-1;font-size:15px;color:var(--mut)}
+</style>
+<section class="band"><div class="in"><h2>Bot abhi kya kar raha hai</h2><p class="m" id="seen" style="margin-top:8px"></p><div class="list" id="log"></div></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in"><h2>Trades: kitna lagaya, kitna aaya</h2><p class="m" id="tnote" style="margin-top:8px"></p><div class="list" id="trades"></div></div></section>
+<style>
+.acc{background:light-dark(#15130e,#0f0e0a);color:#f4f0e3}.acc .m{color:#b4ad9a}.acc .g{display:grid;gap:20px 48px}@media(min-width:760px){.acc .g{grid-template-columns:300px 1fr;align-items:end}}
+.acc .big{color:var(--gold);font-size:clamp(56px,16vw,92px)}.strip{display:flex;gap:2px;height:120px;align-items:center;position:relative}.strip:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#6b6555}
+.strip i{flex:1;height:46%;border-radius:2px}.strip .y{background:var(--gold);align-self:flex-start;margin-top:4px}.strip .n{border:1.5px solid #8d8672;align-self:flex-end;margin-bottom:4px}.ends{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+</style>
+<section class="band acc"><div class="in g"><div><h2>Roz ki accuracy</h2><div class="big" id="ap" style="margin-top:12px"></div><p id="at"></p></div><div><div class="strip" id="strip" role="img"></div><div class="ends m"><span id="s0"></span><span>upar sahi, neeche ghalat</span><span id="s1"></span></div></div><p class="m" style="grid-column:1/-1" id="an"></p></div></section>
+<style>svg{display:block;width:100%;height:200px;margin-top:16px}svg text{font:500 14px Inter,sans-serif;fill:var(--mut)}.two{display:grid;gap:44px 56px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}</style>
+<section class="band" id="eqS"><div class="in"><h2>Demo balance</h2><p class="m" id="eqT" style="margin-top:8px"></p><svg id="eq"></svg></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in two"><div><h2>Claude ka note</h2><div class="list" id="notes"></div></div><div><h2>Ghaltiyan, 7 din</h2><div class="list" id="errs"></div></div></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in two"><div><h2>Aane wali bari news</h2><div class="list" id="news"></div></div><div><h2>Gold ki khabrein</h2><div class="list" id="heads"></div></div></div></section>
+<style>.yr{display:grid;grid-template-columns:52px 1fr 1fr 72px;align-items:center;gap:0;padding:6px 0;font-variant-numeric:tabular-nums}.yr div{height:22px;display:flex}.yr .l{justify-content:flex-end;border-right:2px solid var(--ink)}.yr .l i{background:var(--dn)}.yr .r i{background:var(--up)}.yr b{text-align:right}</style>
+<section class="band" id="btS" style="border-top:1px solid var(--line)"><div class="in two"><div><h2 id="btH"></h2><p class="m" id="btP" style="margin-top:12px"></p></div><div id="bt"></div></div></section>
+<section class="band hero" id="alS" hidden><div class="in"><h2>Phone alert on hai</h2><p style="margin-top:10px;max-width:60ch" id="alP">Trade lagte aur band hote hi is phone par message aayega.</p><p style="margin-top:14px"><button class="btn" id="test" style="background:var(--on);color:#fff">Test alert bhejo</button></p></div></section>
+</main>
 <script>
 {
-const URLB='https://nheelwshzbgenpavwhcy.supabase.co',PK='sb_publishable_jS_LQSbttNz2nRyAcjOVUw_J1KpXhUd';// OpenBSP ki aam (public) key
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ic=n=>`<svg class="i" aria-hidden="true"><use href="#${n}-i"/></svg>`;
-const ST={naya:'Naya',baat:'Baat chal rahi',rate:'Rate diya',order:'Order',nahi:'Nahi lena'};
-const GUESS=/kam+ani|kmani|کمانی|\brate\b|ریٹ|patti|پٹی|hino|ہینو|isuzu|mazda|bedford|nissan|wheeler|ویلر|more info|price|dealer|ڈیلر/i;
-const READY=[['Pehla jawab','Assalam o Alaikum! Korangi Kamani se rabta karne ka shukriya. Rate ke liye ye bata dein:\n1. Gaari ka naam aur model\n2. Agli kamani ya pichli\n3. Kitni chahiye\n4. Aap kis sheher se hain'],['Photo mangwani ho','Purani kamani ki ek saaf photo bhej dein, size confirm karne mein aasani hogi.'],['Yaad dilana ho','Assalam o Alaikum! Aap ne kamani ka poocha tha. Koi sawal ho ya size confirm karna ho to bata dein.'],['Choti gaari','Abhi hum sirf truck aur commercial gaariyon ki kamani banate hain. Truck ka kaam ho to zaroor yaad karein.'],['Dealer banna ho','Korangi Kamani ke dealers poore Pakistan mein hain. Apni dukaan ka naam aur sheher bata dein, hamari team rabta karegi.'],['Timing','Hum subah 8 se raat 8 tak khule hain. Sunday chutti hoti hai.']];
-const TOP={rate:['Rate aur order',/\brates?\b|ریٹ|price|qeemat|قیمت|kitne k|kitni ki|kam+ani|kmani|کمانی|patti|پٹی|chah?iye|چاہی|more info|wheeler|ویلر/i],dealer:['Dealer',/dealer|ڈیلر|agency|franchise/i],maal:['Maal aur delivery',/delivery|ڈیلیوری|\bbilt[yi]\b|بلٹی|maal kab|kab (tak )?(aay|mil|poh)|tayyar|dispatch/i],masla:['Shikayat',/kharab|خراب|shikay|شکایت|toot g|ٹوٹ|wapis|واپس|claim|warranty|وارنٹی|refund/i],hisab:['Paise aur hisaab',/payment|invoice|\bbill\b|raseed|رسید|bank account|transfer|advance|udhaar/i]};
-const TORD=['masla','dealer','maal','hisab','rate'];
-let set={team:[],ready:null},setRow=null,asks=new Map(),agents=[],me='';try{me=localStorage.getItem('kk-inbox-me')||''}catch{}
-let key='',demo=false,org=null,accts=[],convs=new Map(),names=new Map(),people=[],cur=null,msgs=[],filt='all',tab='inbox',since='',timer,busy=false,rec=null,more=false,q='';
-const now=()=>new Date().toISOString(),day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3500)};
-async function api(path,o={}){
- const r=await fetch(URLB+path,{...o,headers:{apikey:PK,'api-key':key,...(o.body&&!(o.body instanceof Blob)?{'Content-Type':'application/json'}:{}),...o.headers}});
- if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).message||'');e.status=r.status;throw e}
- const t=await r.text();return t?JSON.parse(t):null}
-const get=p=>api('/rest/v1/'+p);
-async function pages(p,max=4000){const out=[];for(let o=0;o<max;o+=1000){const r=await get(`${p}&limit=1000&offset=${o}`);out.push(...r);if(r.length<1000)break}return out}
-
-/* ---- maloomat ---- */
-const nk=(s,a)=>s+'|'+a,digits=s=>String(s||'').replace(/\D/g,'');
-const group=c=>c.type&&c.type!=='direct'||/@g\.us$/.test(c.address);
-const phone=c=>{const e=names.get(nk(c.service,c.address));const p=digits(e?.phone_number)||(/@lid$|\./.test(c.address)&&!/@s\./.test(c.address)?'':digits(c.address.split('@')[0]));return p.length>=10&&p.length<=15?p:''};
-const person=c=>{const p=phone(c);return people.find(x=>(x.addresses||[]).some(a=>p&&a.phone===p||a.service===c.service&&a.address===c.address))};
-const pretty=p=>p.startsWith('92')&&p.length===12?`0${p.slice(2,5)} ${p.slice(5)}`:p?'+'+p:'';
-const nameOf=c=>{const e=names.get(nk(c.service,c.address));return person(c)?.name||c.name||e?.synced?.name||e?.name||pretty(phone(c))||'Naam nahi aaya'};
-const TAG='KK-LEAD ';
-const leadOf=p=>{const l=(p?.notes||'').split('\n').find(x=>x.startsWith(TAG));if(!l)return null;try{const v=JSON.parse(l.slice(TAG.length));return v&&typeof v==='object'&&v.st in ST?v:null}catch{return null}};
-const noteOf=p=>(p?.notes||'').split('\n').filter(x=>!x.startsWith(TAG)).join('\n').trim();
-const topic=t=>TORD.find(k=>TOP[k][1].test(t))||'';
-const full=m=>[m?.content?.text,...(m?.content?.artifacts||[]).filter(a=>a?.type==='text').map(a=>a.text)].filter(Boolean).join(' ');
-const learn=m=>{if(!m.sender_address||!m.content||m.content.internal)return;const k=topic(full(m)),o=asks.get(m.conversation_id);if(k&&(!o||o.t<=m.timestamp))asks.set(m.conversation_id,{k,x:full(m),t:m.timestamp})};
-const isMate=c=>{const p=phone(c);return !!p&&set.team.some(m=>m.p===p)};
-const askOf=c=>{const a=asks.get(c.id);return a&&!group(c)&&!isMate(c)&&Date.now()-new Date(a.t)<3*864e5?a:null};
-const whoOf=c=>{const l=leadOf(person(c));if(l?.who&&set.team.some(m=>m.n===l.who))return l.who;const a=askOf(c);return a?set.team.find(m=>m.t.includes(a.k))?.n||'':''};
-const unsent=c=>{const a=askOf(c),l=leadOf(person(c));return !!a&&(!l?.sh||l.sh<new Date(a.t).toISOString())&&l?.st!=='nahi'};
-const ready=()=>set.ready||READY;
-const last=c=>c.last,wait=c=>!group(c)&&!!last(c)?.sender_address,late=l=>l&&l.st!=='order'&&l.st!=='nahi'&&l.next&&l.next<=day();
-const KIND={image:'Photo',audio:'Voice message',video:'Video',document:'File',sticker:'Sticker',location:'Location',contacts:'Contact',template:'Template',media_placeholder:'Purani photo ya voice'};
-const textOf=m=>{const c=m?.content||{};return c.text||KIND[c.kind]||(c.type==='data'?'Khaas message':'')};
-const real=m=>m&&!m.content?.internal&&m.content?.kind!=='reaction'&&m.content?.type;
-const when=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}):(n-d)/864e5<6?d.toLocaleDateString('en-GB',{weekday:'short'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-const col=s=>['#7a5c8e','#2f6f8f','#8a5a2b','#3d7a5a','#96495b','#56617c'][[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
-const av=c=>{const n=nameOf(c);return `<span class="av" style="background:${col(c.address)}" aria-hidden="true">${/^[\d+]/.test(n)?'#':esc([...n.trim()][0]?.toUpperCase()||'#')}</span>`};
-const MC='id,conversation_id,content,sender_address,timestamp,updated_at,status';
-
-const STAG='KK-SET ';
-function readSet(){set={team:[],ready:null};try{const v=JSON.parse(setRow.notes.slice(STAG.length));if(Array.isArray(v.team))set.team=v.team.filter(m=>m&&typeof m.n==='string').map(m=>({n:m.n,p:digits(m.p),t:Array.isArray(m.t)?m.t:[]}));if(Array.isArray(v.ready))set.ready=v.ready.filter(x=>Array.isArray(x)&&x.length===2).map(x=>x.map(String))}catch{}}
-async function saveSet(v){const notes=STAG+JSON.stringify(v);if(notes.length>4000)throw new Error('lamba');
- if(!demo){const[q]=await api('/rest/v1/contacts'+(setRow?'?id=eq.'+setRow.id:''),{method:setRow?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(setRow?{notes}:{name:'KK Inbox settings',organization_id:org.id,addresses:[],notes})});if(!q)throw 0;setRow=q}
- set=v}
-async function keep(c,l,name,note,o={}){const p=person(c),ph=phone(c),v={name:(name||nameOf(c)).slice(0,200),notes:TAG+JSON.stringify(l)+(note?'\n'+note:'')};let q;
- if(demo)q={...(p||{id:'p'+c.id,addresses:[{service:c.service,address:c.address}]}),...v};
- else[q]=await api('/rest/v1/contacts'+(p?'?id=eq.'+p.id:''),{...o,method:p?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(p?v:{...v,organization_id:org.id,addresses:[ph?{phone:ph}:{service:c.service,address:c.address}]})});
- if(!q)throw 0;const i=people.findIndex(x=>x.id===q.id);i<0?people.push(q):people[i]=q}
-async function loadAll(){
- const [o]=await get('organizations?select=id,name&limit=1');if(!o)throw Object.assign(new Error(),{status:401});org=o;since=new Date(Date.now()-60000).toISOString();
- const S='service=in.(whatsapp,whatsapp-web)';
- const [a,c,n,p,h]=await Promise.all([get(`organizations_addresses?select=service,address,status,extra&${S}`),
-  pages(`conversations?select=id,service,organization_address,address,name,type,updated_at,messages(${MC})&${S}&messages.order=timestamp.desc&messages.limit=1&order=updated_at.desc,id`),
-  pages(`contacts_addresses?select=service,address,extra&${S}&order=address`,8000),pages('contacts?select=id,name,addresses,notes&order=id'),
-  pages(`messages?select=conversation_id,content,sender_address,timestamp&${S}&sender_address=not.is.null&timestamp=gt.${encodeURIComponent(new Date(Date.now()-3*864e5).toISOString())}&order=timestamp.desc,id`,3000)]);
- accts=a;setRow=p.find(x=>(x.notes||'').startsWith(STAG))||null;readSet();people=p.filter(x=>x!==setRow);asks=new Map();h.forEach(learn);names=new Map(n.map(x=>[nk(x.service,x.address),x.extra||{}]));convs=new Map(c.filter(x=>x.type!=='publication').map(({messages:[m],...x})=>[x.id,{...x,last:m}]));
+const $=i=>document.getElementById(i),API="https://wgtdygjohhjhijaxidzq.supabase.co/functions/v1/goldbot-view";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const usd=(v,d=0)=>(v<0?"-$":"$")+Math.abs(+v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=v=>(v>0?"+":"")+usd(v),cl=v=>v>0?"up":v<0?"dn":"";
+const D=["Itwar","Peer","Mangal","Budh","Jumerat","Juma","Hafta"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day=s=>{const[y,m,d]=s.slice(0,10).split("-");return+d+" "+M[m-1]};
+const pk=s=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Karachi",weekday:"short",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));return D[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)]+" "+p.day+" "+M[p.month-1]+", "+p.hour+":"+p.minute+" "+p.dayPeriod};
+const ago=m=>m<2?"abhi abhi":m<90?Math.round(m)+" minute pehle":m<2880?Math.round(m/60)+" ghante pehle":Math.round(m/1440)+" din pehle";
+let last=null;
+const row=(a,b,c,txt)=>{const r=el("div","row");const x=el("span",0,a);x.style.fontWeight=600;r.append(x,el("b",c,b));if(txt)r.append(el("p",0,txt));return r};
+const fill=(id,rows,none)=>{$(id).replaceChildren(...(rows.length?rows:[Object.assign(el("p","m",none),{style:"padding:14px 0"})]))};
+function draw(d){
+ last=d;const s=d.status;$("heroBody").hidden=!s;$("main").hidden=false;
+ const t=d.totals||{n:d.trades.length,win:d.trades.filter(x=>x.profit>0).length,risk:d.trades.reduce((a,x)=>a+ +x.risk,0),profit:d.trades.reduce((a,x)=>a+ +x.profit,0)};
+ const old=d.status_at?(Date.parse(d.now)-Date.parse(d.status_at)+(d.seen?Date.now()-d.seen:0))/6e4:1e9;
+ if(!s){$("h").textContent="Bot abhi shuru nahi hua";$("sub").textContent="Shuru hote hi yahan khud data aa jayega."}
+ else{
+  const cloud=s.start!=null,dead=old>20;
+  $("dot").className="dot "+(dead||!cloud?"x":s.open?"on":"");$("state").textContent=dead?"Khamosh, "+ago(old):cloud?(s.open?"Live":"Market band"):"Shuru nahi hua";
+  $("h").textContent=dead&&cloud?"Bot se khabar nahi aa rahi":!cloud?"Bot abhi shuru nahi hua":s.halted?"Bot ne khud ko rok liya":s.trade?s.trade.side+" trade khuli hai":s.open?"Signal ka intezar hai":"Market band hai";
+  $("sub").textContent=(cloud?(s.trade?"Lagaya "+usd(s.trade.risk)+", abhi "+sg(s.trade.profit)+". Stop loss "+usd(s.trade.stop,2)+".":(s.plan||s.text)+"."):"Server wala bot lagna baqi hai.")+" Demo hai, asli paisa nahi.";
+  const c=[["Trades lagi",String(t.n+(s.trade?1:0)),""],["Jeeti",t.n?t.win+" ("+Math.round(100*t.win/t.n)+"%)":"0",""],["Risk lagaya",usd(+t.risk+(s.trade?+s.trade.risk:0)),""],["Nafa ya nuqsan",(t.profit>0?"+":"")+usd(t.profit),""],["Demo balance",usd(s.equity),""],["Aaj",(s.today>0?"+":"")+usd(s.today),""]];
+  $("cash").replaceChildren(...c.map(([a,b])=>{const x=el("div");x.append(el("span",0,a),el("div","big",b));return x}));
+  chart();
+ }
+ fill("log",(d.log||[]).slice(0,12).map(x=>row(x.text,"","",{candle:"Candle",trade:"Trade",market:"Market",news:"News",system:"Bot"}[x.kind]+", "+pk(x.at))),"Bot ki harkatein yahan aayengi.");
+ $("tnote").textContent=t.n?t.n+" trades band hui. Lagaya matlab stop lagne par zyada se zyada kitna jata.":"Abhi koi trade band nahi hui. Is rule par mahine mein taqreeban 2 trades aati hain.";
+ fill("trades",[...(s&&s.trade?[row(s.trade.side+", "+s.trade.lots+" lot (khuli hai)",sg(s.trade.profit),cl(s.trade.profit),"Lagaya "+usd(s.trade.risk)+". "+usd(s.trade.entry,2)+" par "+day(s.trade.time)+". "+s.trade.reason)]:[]),...d.trades.map(x=>row(x.side+", "+x.lots+" lot",sg(x.profit),cl(x.profit),"Lagaya "+usd(x.risk)+". "+day(x.entry_time)+" se "+(x.exit_time?day(x.exit_time):"")+", "+usd(x.entry,2)+" se "+usd(x.exit,2)+". "+(x.result||"")))],"Pehli trade ka intezar hai.");
+ const k=d.calls.filter(x=>x.ok!==null).slice(0,60).reverse(),y=k.filter(x=>x.ok).length,now=d.calls.find(x=>x.ok===null);
+ $("ap").textContent=k.length?Math.round(100*y/k.length)+"%":"--";$("at").textContent=k.length?k.length+" din mein "+y+" andaze sahi":"Data ka intezar";
+ $("strip").setAttribute("aria-label",$("at").textContent);$("strip").replaceChildren(...k.map(x=>{const i=el("i",x.ok?"y":"n");i.title=day(x.day)+": "+(x.call>0?"upar":"neeche")+(x.ok?" sahi":" ghalat");return i}));
+ $("s0").textContent=k.length?day(k[0].day):"";$("s1").textContent=k.length?day(k[k.length-1].day):"";
+ $("an").textContent=(now?"Agle din ka andaza: gold "+(now.call>0?"upar":"neeche")+". ":"")+"50% ka matlab sikka uchhalna hai. Purane 1,027 dinon par yeh andaza 50.6% sahi tha, is liye bot is par trade nahi karta. Trade sirf breakout par lagti hai.";
+ const q=d.daily;$("eqS").hidden=q.length<2;if(q.length>1){$("eqT").textContent=day(q[0].day)+" se ab tak "+sg(q[q.length-1].equity-(s&&s.start||q[0].equity));line()}
+ fill("notes",d.notes.map(n=>row(day(n.day),{theek:"Theek",dhyan:"Dhyan do",masla:"Masla"}[n.level]||"",n.level=="masla"?"dn":n.level=="theek"?"up":"",n.text)),"Roz ka pehla note jald aayega.");
+ fill("errs",d.errors.map(e=>row(pk(e.at),"","",e.text)),"Koi ghalti nahi.");
+ fill("news",(s&&s.news||[]).map(n=>Array.isArray(n)?n:[n.t,n.title]).map(n=>row(n[1],"","",pk(n[0])+(s.start!=null?". 30 minute pehle aur baad nayi trade nahi.":""))),"Agle 3 din koi bari US news nahi.");
+ fill("heads",(s&&s.heads||[]).map(h=>{const r=el("div","row"),a=el(/^https:\/\//.test(h[1])?"a":"span",0,h[0]);if(a.tagName=="A"){a.href=h[1];a.rel="noreferrer";a.target="_blank";a.style.color="inherit"}a.style.gridColumn="1/-1";r.append(a);return r}),"Khabrein abhi nahi mili.");
+ const b=d.backtest;$("btS").hidden=!b||!b.years;if(b&&b.years){$("btH").textContent="Purane data par bot "+(b.ret>0?"+":"")+Math.round(b.ret)+"%, sirf gold rakhna "+(b.hold>0?"+":"")+Math.round(b.hold)+"%";
+  $("btP").textContent=day(b.start_day)+" "+b.start_day.slice(0,4)+" se "+b.end_day.slice(0,4)+" tak "+b.trades+" trades, "+Math.round(b.win)+"% jeeti, sab se bari giravat "+Math.abs(b.dd).toFixed(1)+"%. 1R = ek trade ka risk. Purana natija aage ki guarantee nahi.";
+  const n=b.years.map(v=>[v.y,parseFloat(v.r)]),mx=Math.max(...n.map(v=>Math.abs(v[1])));$("bt").replaceChildren(...n.map(([yy,r])=>{const w=el("div","yr"),l=el("div","l"),g=el("div","r"),i=el("i");i.style.width=100*Math.abs(r)/mx+"%";(r<0?l:g).append(i);w.append(el("span",0,yy),l,g,el("b",r<0?"dn":"up",(r>0?"+":"")+r+"R"));return w}))}
 }
-async function poll(){
- if(demo||busy||document.hidden)return;busy=true;
- try{const r=await get(`messages?select=${MC}&service=in.(whatsapp,whatsapp-web)&updated_at=gt.${encodeURIComponent(since)}&order=updated_at.asc&limit=500`);
-  if(r.length){since=r.at(-1).updated_at;let miss=false,hit=false;
-   for(const m of r){learn(m);const c=convs.get(m.conversation_id);if(!c){miss=true;continue}if(real(m)&&(!c.last||m.timestamp>=c.last.timestamp))c.last=m;if(m.conversation_id===cur){const i=msgs.findIndex(x=>x.id===m.id);i<0?msgs.push(m):msgs[i]=m;hit=true}}
-   if(miss)await loadAll();draw();if(hit){msgs.sort((x,y)=>x.timestamp<y.timestamp?-1:1);drawMsgs(true)}}
-  $('live').textContent='';
- }catch(e){$('live').textContent=e.status===401||e.status===403?'Key kaam nahi kar rahi':'Internet ka masla'}busy=false}
-
-/* ---- screens ---- */
-const CH={all:'Sab',wait:'Jawab baaki',lead:'Leads',guess:'Shayad lead',mine:'Mere',group:'Groups'};
-const isGuess=c=>!group(c)&&!leadOf(person(c))&&wait(c)&&GUESS.test(textOf(c.last));
-const F={all:c=>!group(c),wait,lead:c=>!!leadOf(person(c)),guess:isGuess,mine:c=>!!me&&whoOf(c)===me,group};
-function draw(){
- const all=[...convs.values()].filter(c=>real(c.last)).sort((a,b)=>a.last.timestamp<b.last.timestamp?1:-1);
- $('chips').innerHTML=Object.entries(CH).filter(([k])=>k!=='mine'||me).map(([k,t])=>{const n=k==='all'?0:all.filter(F[k]).length;return `<button class="chip" data-k="${k}" aria-pressed="${filt===k}">${t}${n?' '+n:''}</button>`}).join('');
- const s=q.toLowerCase(),d=digits(q),L=all.filter(c=>q?nameOf(c).toLowerCase().includes(s)||d.length>2&&phone(c).includes(d.replace(/^0/,''))||textOf(c.last).toLowerCase().includes(s):F[filt](c)).slice(0,300);
- $('list').innerHTML=L.map(c=>{const l=leadOf(person(c)),w=wait(c);return `<button class="c${w?' w':''}" data-id="${esc(c.id)}" aria-current="${c.id===cur}">${av(c)}<span><b>${esc(nameOf(c))}</b><span class="l">${c.last.sender_address?'':'Aap: '}${esc(textOf(c.last))}</span></span><span class="t">${esc(when(c.last.timestamp))}${l?`<span class="tag ${l.st}">${ST[l.st]}</span>`:isGuess(c)?`<span class="tag guess">${esc(whoOf(c)||'Lead?')}</span>`:w?'<span class="dot" role="img" aria-label="Jawab baaki"></span>':''}</span></button>`}).join('')||`<p class="dim" style="padding:28px 16px;text-align:center">${q?'Is naam ya number ki chat nahi mili.':'Yahan abhi koi chat nahi hai.'}</p>`;
- if(tab==='board')drawBoard();if(tab==='team'&&!$('tm').contains(document.activeElement))drawTeam();if(tab==='report')drawRep();
+function line(){const d=last;if(!d||d.daily.length<2)return;const v=$("eq"),W=v.clientWidth||600,H=200,q=d.daily.map(x=>+x.equity),a=Math.min(...q),b=Math.max(...q),k=(b-a)||1,X=i=>4+(W-8)*i/(q.length-1),Y=x=>H-30-(H-56)*(x-a)/k,ns="http://www.w3.org/2000/svg",mk=(t,o,x)=>{const e=document.createElementNS(ns,t);for(const i in o)e.setAttribute(i,o[i]);if(x)e.textContent=x;return e};
+ v.replaceChildren(mk("polyline",{points:q.map((x,i)=>X(i)+","+Y(x)).join(" "),fill:"none",stroke:"var(--ink)","stroke-width":3,"stroke-linejoin":"round"}),mk("circle",{cx:X(q.length-1),cy:Y(q[q.length-1]),r:6,fill:"#ffc629",stroke:"var(--ink)","stroke-width":2}),mk("text",{x:4,y:14},"Zyada se zyada "+usd(b)),mk("text",{x:4,y:H-6},"Kam se kam "+usd(a)))}
+const NS="http://www.w3.org/2000/svg",S=(t,o,x)=>{const e=document.createElementNS(NS,t);for(const i in o)e.setAttribute(i,o[i]);if(x!=null)e.textContent=x;return e};
+function chart(){const s=last&&last.status,v=$("ch");if(!s||!last.bars){return}
+ const W=v.clientWidth||340,H=v.clientHeight||300,n=Math.min(52,Math.floor((W-24)/9)),b=last.bars.concat(s.cur?[s.cur]:[]).slice(-n).map(x=>x.map(Number)),t=s.trade,lv=[["Buy is ke upar",s.top],["Sell is ke neeche",s.bottom]].filter(x=>x[1]!=null&&!t);
+ if(t)lv.push([t.side+" yahan lagi",t.entry],["Stop loss",t.stop]);
+ const all=b.flatMap(x=>[x[2],x[3]]).concat(lv.map(x=>x[1])),a=Math.min(...all),z=Math.max(...all),Y=p=>38+(H-76)*(z-p)/((z-a)||1),w=(W-24)/b.length,q=[];
+ for(const x of b.entries()){const[i,[,o,h,l,c]]=x,X=12+i*w+w/2;q.push(S("line",{x1:X,x2:X,y1:Y(h),y2:Y(l),stroke:"#15130e","stroke-width":1.5}),S("rect",{x:X-w*.36,y:Y(Math.max(o,c)),width:w*.72,height:Math.max(2,Math.abs(Y(o)-Y(c))),rx:1.5,fill:c>=o?"#fff":"#15130e",stroke:"#15130e","stroke-width":1.5}))}
+ for(const[m,p]of lv){const y=Y(p),up=y<H/2;q.push(S("line",{x1:0,x2:W,y1:y,y2:y,stroke:"#15130e","stroke-width":2,"stroke-dasharray":"7 6"}),S("text",{x:12,y:up?y-10:y+22},m+" "+usd(p,2)))}
+ if(s.price!=null){const y=Y(s.price),x="Gold "+usd(s.price,2);q.push(S("line",{x1:0,x2:W,y1:y,y2:y,stroke:"#c2331a","stroke-width":1.5}),S("rect",{x:W-136,y:y-15,width:128,height:30,rx:7,fill:"#15130e"}),S("text",{x:W-72,y:y+5,"text-anchor":"middle",class:"w"},x))}
+ v.replaceChildren(...q)}
+const ro=new ResizeObserver(()=>{line();chart()});ro.observe($("eq"));ro.observe($("ch"));
+function tick(){if(!last||!last.status_at)return;const x=Math.max(0,Math.round((Date.parse(last.now)-Date.parse(last.status_at)+(last.seen?Date.now()-last.seen:0))/1e3));$("seen").textContent="Bot ne aakhri dafa market "+(x<90?x+" second":ago(x/60).replace(" pehle",""))+" pehle dekhi. Har 30 second mein dekhta hai, PC band ho tab bhi."}
+setInterval(tick,1e3);
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const clean=x=>(String(x).match(/(?:#k=|^\s*)([\w-]{16,64})\s*$/)||[])[1]||"";
+let key=clean(location.hash);if(key){store.set("goldbot-code",key);history.replaceState(null,"",location.pathname)}else key=store.get("goldbot-code")||"";
+const ask=x=>{$("codeS").hidden=false;$("main").hidden=true;$("heroBody").hidden=true;$("h").textContent=x;$("sub").textContent="Demo trading. Sab nakli paisa hai.";$("state").textContent="GoldBot";$("dot").className="dot x"};
+let busy=false,pub="";
+async function api(body){const r=await fetch(API,{method:body?"POST":"GET",headers:{"x-goldbot-view":key,...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(2e4)});if(!r.ok)throw{status:r.status};return r.json()}
+async function load(){if(busy)return;if(!key)return ask("Code chahiye");busy=true;$("go").disabled=true;
+ try{const r=await api(),d=r.d;pub=r.push;d.seen=Date.now();$("codeS").hidden=true;draw(d);tick();store.set("goldbot-data",JSON.stringify(d));setup()}
+ catch(e){if(e.status==401){last=null;ask("Yeh code sahi nahi")}else{if(!last)$("h").textContent="Data nahi aa saka";$("sub").textContent=(last?"Purana data dikh raha hai. ":"")+"Internet dekho, phir Naya data lao dabao."}}
+ busy=false;$("go").disabled=false}
+$("go").addEventListener("click",load);
+$("codeF").addEventListener("submit",e=>{e.preventDefault();const k=clean($("code").value);if(!k)return ask("Yeh code sahi nahi");key=k;store.set("goldbot-code",k);$("h").textContent="Data aa raha hai";load()});
+// Phone alert aur app install
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,can="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+let sw=null,prompt0=null,note="";
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const sub=async()=>sw&&can?sw.pushManager.getSubscription():null;
+async function setup(){const x=await sub().catch(()=>null),on=!!x&&Notification.permission=="granted"&&store.get("goldbot-alert")=="on",no=can&&Notification.permission=="denied",ip=ios&&!app;
+ $("alS").hidden=!on;$("on").hidden=on||no||!can||!sw;$("inst").hidden=!prompt0||app;$("cc").hidden=!ip;$("setS").hidden=on&&!prompt0&&!ip;
+ $("setH").textContent=on?"GoldBot ko phone par lagao":"Trade lagte hi phone par alert";
+ $("setP").textContent=note||(ip?"iPhone par: pehle Code copy karo dabao. Phir Safari ke Share button se Add to Home Screen karo, wahan se GoldBot kholo, code paste karo aur Alert on karo.":no?"Is app ki notifications band hain. Phone ki settings mein is site ki Notifications ko Allow karo, phir app dobara kholo.":!can?"Yeh browser alert nahi de sakta. Yehi link Chrome mein kholo.":on?"Home screen par apna icon aa jayega, bilkul alag app ki tarah.":"Alert on karo dabao, phir Allow. Ek test message foran aayega.")}
+$("on").addEventListener("click",async()=>{const b=$("on");b.disabled=true;note="";
+ try{if(await Notification.requestPermission()!="granted"){note=Notification.permission=="denied"?"":"Allow nahi hua. Dobara dabao aur Allow karo."}
+  else{let x=await sub();if(x&&pub&&x.options.applicationServerKey){const a=new Uint8Array(x.options.applicationServerKey),p=b64(pub);if(a.length!=p.length||a.some((v,i)=>v!=p[i])){await x.unsubscribe();x=null}}
+   x=x||await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(pub)});await api({do:"on",sub:x.toJSON()});store.set("goldbot-alert","on")}}
+ catch(e){note=e.status==409?"10 phone pehle se jude hain.":"Alert on nahi ho saka. Internet dekh kar dobara dabao."}
+ b.disabled=false;setup()});
+$("test").addEventListener("click",async()=>{const b=$("test");b.disabled=true;
+ try{const x=await sub(),r=await api({do:"test",sub:x.toJSON()});$("alP").textContent=r.ok?"Test bhej diya. Message abhi aana chahiye.":r.later?"Test thori der mein aayega.":"Yeh phone ab juda hua nahi. App dobara khol kar alert on karo.";if(r.gone)store.set("goldbot-alert","off")}
+ catch(e){if(e.status==404){store.set("goldbot-alert","off");setup()}else $("alP").textContent="Test nahi gaya. Internet dekh kar dobara dabao."}
+ b.disabled=false});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt0=e;if(last)setup()});
+addEventListener("appinstalled",()=>{prompt0=null;setup()});
+$("inst").addEventListener("click",async()=>{const p=prompt0;if(!p)return;prompt0=null;p.prompt();await p.userChoice.catch(()=>{});setup()});
+$("cc").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(key);$("cc").textContent="Copy ho gaya"}catch{$("cc").textContent="Copy nahi hua"}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{sw=r;if(last)setup()}).catch(()=>{});
+if(key){try{const c=JSON.parse(store.get("goldbot-data"));if(c){draw(c);tick()}}catch{}}
+load();
+setInterval(()=>{if(key&&document.visibilityState=="visible")load()},3e4);
+document.addEventListener("visibilitychange",()=>{if(key&&document.visibilityState=="visible")load()});
 }
-function drawHead(){const c=convs.get(cur);if(!c)return;const l=leadOf(person(c));$('cav').innerHTML=av(c);$('who').innerHTML=`<b>${esc(nameOf(c))}</b><span class="s dim">${group(c)?'Group':esc(pretty(phone(c))||'Number chupa hua hai')+(whoOf(c)?', '+esc(whoOf(c))+' ke zimme':'')}</span>`;$('mk').hidden=group(c);$('mk').innerHTML=l?`<span class="tag ${l.st}">${ST[l.st]}</span>`:'Lead banao'}
-function drawMsgs(keep){
- const b=$('msgs'),end=b.scrollHeight-b.scrollTop-b.clientHeight<120,h=b.scrollHeight,t=b.scrollTop,c=convs.get(cur);let d='';
- b.innerHTML=(more?'<button class="btn" id="old" style="align-self:center;flex:none">Purane message</button>':'')+msgs.filter(real).map(m=>{const x=new Date(m.timestamp),dd=x.toDateString();let o='';if(dd!==d){d=dd;o=`<span class="d">${dd===new Date().toDateString()?'Aaj':x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span>`}
-  const k=m.content.kind,f=m.content.file,mine=!m.sender_address,st=m.status||{},path=typeof f?.uri==='string'&&f.uri.startsWith('internal://media/')?f.uri.slice(17):f?.demo?'demo':'';
-  const tr=(m.content.artifacts||[]).filter(a=>a?.type==='text'&&a.text).map(a=>a.text).join('\n');
-  let body=esc(m.content.text||'');if(path)body=`<span data-m="${esc(path)}" data-k="${esc(k)}" data-n="${esc(f.name||'File')}">${k==='audio'?'Voice khul rahi hai':k==='image'||k==='sticker'?'Photo khul rahi hai':`<button class="btn">${esc(f.name||KIND[k]||'File')} kholo</button>`}</span>`+(body?`<br>${body}`:'');else if(!body)body=`<span class="dim">${esc(KIND[k]||'Khaas message, phone par dekho')}</span>`;
-  const g=c&&group(c)&&m.sender_address?`<b class="s" style="color:${col(m.sender_address)}">${esc(names.get(nk(c.service,m.sender_address))?.synced?.name||names.get(nk(c.service,m.sender_address))?.name||pretty(digits(m.sender_address.split('@')[0])))}</b><br>`:'';
-  return o+`<div class="m${mine?' o':''}">${g}${body}${tr?`<div class="tr">${esc(tr)}</div>`:''}<time>${x.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})}${mine?st.failed?' · Nahi gaya':st.read?' · Dekh liya':st.delivered?' · Pohanch gaya':st.sent?' · Bhej diya':' · Ja raha hai':''}</time></div>`}).join('');
- b.scrollTop=keep==='old'?b.scrollHeight-h+t:!keep||end?b.scrollHeight:t;b.querySelectorAll('[data-m]').forEach(media)}
-const links=new Map();
-async function media(e){const p=e.dataset.m,k=e.dataset.k;if(p==='demo'){e.textContent='Voice message, 0:07';return}
- const link=async()=>{if(!links.has(p)){const r=await api('/storage/v1/object/sign/media/'+p.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:JSON.stringify({expiresIn:3600})});links.set(p,URLB+'/storage/v1'+r.signedURL)}return links.get(p)};
- if(k==='image'||k==='sticker'||k==='audio'||k==='video'){try{const u=await link(),n=document.createElement(k==='audio'?'audio':k==='video'?'video':'img');n.src=u;if(n.tagName==='IMG')n.alt='Photo';else n.controls=true;if(k==='video')n.style.maxWidth='100%';e.replaceChildren(n)}catch{e.textContent=KIND[k]+' nahi khul saki'}}
- else e.firstElementChild.onclick=async()=>{const w=open('','_blank');try{const u=await link();w?w.location=u:location.href=u}catch{w?.close();toast('File nahi khul saki')}}}
-function drawFoot(){
- const c=convs.get(cur),f=$('foot');if(!c)return;const p=phone(c);
- if(c.service!=='whatsapp'){f.innerHTML=`<div class="warn"><p class="s dim">Ye number unofficial tareeqe se juda hai. Number ki hifazat ke liye jawab phone ki WhatsApp se do.</p>${group(c)||!p?'':`<button class="btn" id="rb">${ic('fast')}Ready jawab</button><a class="btn go" href="https://wa.me/${p}" target="_blank" rel="noopener">WhatsApp mein jawab do</a>`}</div><div id="ready" hidden></div>`}
- else{const i=msgs.filter(m=>m.sender_address).at(-1),open=i&&Date.now()-new Date(i.timestamp)<864e5;
-  f.innerHTML=open?`<div id="ready" hidden></div><form id="send"><button type="button" class="ic" id="rb" aria-label="Ready jawab">${ic('fast')}</button><button type="button" class="ic" id="att" aria-label="Photo ya file">${ic('clip')}</button><textarea id="txt" placeholder="Message likho" aria-label="Message"></textarea><button type="button" class="ic" id="mic" aria-label="Voice message">${ic('mic')}</button><button class="go" aria-label="Bhejo">${ic('send')}</button></form>`:'<div class="warn"><p class="s dim">Customer ke aakhri message ko 24 ghante ho gaye. Ab WhatsApp sirf manzoor shuda template bhejne deta hai.</p><a class="btn" href="https://web.openbsp.dev/conversations" target="_blank" rel="noopener">Template bhejo</a></div>';
-  if(open&&!recType())$('mic').hidden=true}
- if($('ready'))$('ready').innerHTML=ready().map(([t,x],i)=>`<button type="button" data-r="${i}"><b>${esc(t)}</b><span>${esc(x)}</span></button>`).join('')}
-async function openChat(id,push=true){
- cur=id;msgs=[];more=false;document.body.classList.add('chat');document.body.classList.remove('lead');if(push)history.pushState({c:id},'');draw();drawHead();$('msgs').innerHTML='<span class="d">Khul rahi hai</span>';$('foot').innerHTML='';
- try{const r=demo?convs.get(id).all:(await get(`messages?select=${MC}&conversation_id=eq.${id}&order=timestamp.desc&limit=80`)).reverse();if(cur!==id)return;msgs=[...r];more=!demo&&r.length===80;drawMsgs();drawFoot()}catch{if(cur===id)$('msgs').innerHTML='<span class="d">Chat nahi khul saki. Dobara kholo.</span>'}}
-const shut=()=>{document.body.classList.remove('chat','lead');cur=null;draw()};
-function openLead(){const c=convs.get(cur),p=person(c),l=leadOf(p)||{};document.body.classList.add('lead');const n=nameOf(c);
- $('f-name').value=p?.name||(/^[\d+]|^Naam nahi/.test(n)?'':n);$('f-st').innerHTML=Object.entries(ST).map(([k,t])=>`<label><input type="radio" name="st" value="${k}" ${(l.st||'naya')===k?'checked':''}>${t}</label>`).join('');
- for(const k of['truck','part','qty','city','rate','next'])$('f-'+k).value=l[k]||'';if(!l.st)$('f-next').value=day();$('f-note').value=noteOf(p);$('f-who').innerHTML='<option value="">Khud chuno (sawal ke hisaab se)</option>'+set.team.map(m=>`<option ${l.who===m.n?'selected':''}>${esc(m.n)}</option>`).join('')}
-async function saveLead(e){e.preventDefault();const c=convs.get(cur),old=leadOf(person(c)),b=e.target.querySelector('.go'),l={st:e.target.st.value};for(const k of['truck','part','qty','city','rate','next','who'])if($('f-'+k).value.trim())l[k]=$('f-'+k).value.trim();l.at=old?.at||now();if(old?.sh)l.sh=old.sh;b.disabled=true;
- try{await keep(c,l,$('f-name').value.trim(),$('f-note').value.trim());draw();drawHead();document.body.classList.remove('lead');toast('Lead save ho gayi')}catch{toast('Save nahi hui. Dobara koshish karo.')}b.disabled=false}
-async function push(content){const c=convs.get(cur),m={id:crypto.randomUUID(),conversation_id:c.id,content:{version:'1',...content},sender_address:null,timestamp:now(),updated_at:now(),status:{}};
- msgs.push(m);c.last=m;drawMsgs();draw();if(demo){m.status={sent:1};return}
- try{await api('/rest/v1/messages',{method:'POST',body:JSON.stringify({id:m.id,organization_id:org.id,conversation_id:c.id,service:c.service,organization_address:c.organization_address,conversation_address:c.address,content:m.content})})}catch{m.status={failed:1};drawMsgs(true);toast('Message nahi gaya')}}
-async function pushFile(blob,kind,name){const type=blob.type.split(';')[0];if(blob.size>16e6)return toast('File 16 MB se choti honi chahiye');if(demo)return push({type:'file',kind,file:{demo:1,name}});toast('Bhej raha hai');
- try{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),p=`organizations/${org.id}/attachments/${btoa(String.fromCharCode(...h)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}`;
-  await api('/storage/v1/object/media/'+p,{method:'POST',body:blob,headers:{'Content-Type':type}}).catch(e=>{if(!/exist|duplicate/i.test(e.message)&&e.status!==409)throw e});await push({type:'file',kind,file:{uri:'internal://media/'+p,mime_type:type,name,size:blob.size}})}catch{toast('File nahi gayi. Dobara koshish karo.')}}
-const recType=()=>window.MediaRecorder&&['audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-async function mic(){if(rec){rec.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),r=new MediaRecorder(s,{mimeType:recType()}),b=[],id=cur;rec=r;r.ondataavailable=e=>b.push(e.data);r.onstop=()=>{s.getTracks().forEach(t=>t.stop());rec=null;$('mic')?.classList.remove('rec');if(cur===id)pushFile(new Blob(b,{type:recType().split(';')[0]}),'audio','voice')};r.start();$('mic').classList.add('rec');toast('Bolo. Bhejne ke liye mic dobara dabao.')}catch{toast('Mic ki ijazat nahi mili')}}
-const leads=()=>people.map(p=>({p,l:leadOf(p)})).filter(x=>x.l),convOf=p=>[...convs.values()].find(c=>person(c)===p);
-function drawBoard(){const L=leads();$('cols').innerHTML=Object.entries(ST).map(([k,t])=>{const X=L.filter(x=>x.l.st===k).sort((a,b)=>(a.l.next||'9')<(b.l.next||'9')?-1:1);return `<div class="col"><header><h3>${t}</h3><span class="dim">${X.length}</span></header>${X.map(({p,l})=>`<button class="card" data-p="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc([l.truck,l.part,l.qty&&l.qty+' adad'].filter(Boolean).join(', ')||'Gaari nahi likhi')}</span><span class="s dim">${esc([l.city,l.rate&&'Rs '+l.rate].filter(Boolean).join(', '))}</span>${l.next&&k!=='order'&&k!=='nahi'?`<span class="s ${late(l)?'late':'dim'}">${late(l)?'Aaj rabta karo':'Rabta '+esc(when(l.next+'T12:00'))}</span>`:''}</button>`).join('')||'<p class="s dim">Koi lead nahi</p>'}</div>`}).join('')}
-function drawRep(){const L=leads(),C=[...convs.values()].filter(c=>real(c.last)&&!group(c)),W=C.filter(wait),mx=Math.max(1,...Object.keys(ST).map(k=>L.filter(x=>x.l.st===k).length)),city={};L.forEach(({l})=>l.city&&(city[l.city]=(city[l.city]||0)+1));const T=Object.entries(city).sort((a,b)=>b[1]-a[1]).slice(0,6);
- const bars=R=>R.map(([t,n,m])=>`<div class="bar"><span>${esc(t)}</span><i style="width:${n?Math.max(2,n/m*100):0}%"></i><span>${n}</span></div>`).join('');
- $('rep').innerHTML=`<div class="big"><div><b>${W.length}</b>chats jawab ki muntazir</div><div><b>${L.length}</b>leads</div><div><b>${L.filter(x=>late(x.l)).length}</b>ko aaj rabta karna hai</div><div><b>${L.filter(x=>x.l.st==='order').length}</b>orders</div></div><div><h2>Leads kahan tak pohanchi</h2>${bars(Object.entries(ST).map(([k,t])=>[t,L.filter(x=>x.l.st===k).length,mx]))}</div>${T.length?`<div><h2>Kis sheher se</h2>${bars(T.map(([t,n])=>[t,n,T[0][1]]))}</div>`:''}`}
-const mine=n=>[...convs.values()].filter(c=>whoOf(c)===n&&unsent(c)).sort((a,b)=>askOf(a).t<askOf(b).t?1:-1);
-const brief=L=>'Korangi Kamani ki nayi queries:\n\n'+L.map((c,i)=>`${i+1}. ${nameOf(c)}${phone(c)?' '+pretty(phone(c)):''}\n${TOP[askOf(c).k][0]}: ${askOf(c).x.replace(/\s+/g,' ').slice(0,140)}`).join('\n\n');
-function rows(L){return L.length?`<ul>${L.slice(0,8).map(c=>`<li><button data-open="${esc(c.id)}"><b>${esc(nameOf(c))}</b><span class="tag to">${TOP[askOf(c).k][0]}</span><span>${esc(askOf(c).x)}</span></button></li>`).join('')}</ul>`:''}
-function drawTeam(){
- const none=[...convs.values()].filter(c=>unsent(c)&&!whoOf(c)&&(isGuess(c)||leadOf(person(c))));
- $('tm').innerHTML=(set.team.length?set.team.map((m,i)=>{const L=mine(m.n);return `<div class="mate"><header><span class="av" style="background:${col(m.n)}" aria-hidden="true">${esc([...m.n][0]?.toUpperCase())}</span><span><b>${esc(m.n)}</b><br><span class="s dim">${esc(m.t.map(k=>TOP[k]?.[0]).filter(Boolean).join(', ')||'Koi kaam nahi diya')}</span></span><button class="btn" data-edit="${i}">Badlo</button></header>${rows(L)}${L.length?(m.p?`<a class="btn go" data-share="${i}" href="https://wa.me/${m.p}?text=${encodeURIComponent(brief(L.slice(0,8)))}" target="_blank" rel="noopener">${Math.min(8,L.length)} ${L.length===1?'query':'queries'} WhatsApp par bhejo</a>`:'<p class="s dim">WhatsApp par bhejne ke liye number daalo.</p>'):'<p class="s dim">Koi nayi query baaki nahi.</p>'}</div>`}).join(''):'<p>Pehle bande jodo aur batao kaun kya dekhta hai. Phir har nayi query khud us ke naam lag jayegi.</p>')
- +(none.length&&set.team.length?`<div class="mate"><h3>In ka koi banda nahi hai</h3>${rows(none)}</div>`:'')
- +`<div class="act"><button class="btn ${set.team.length?'':'go'}" data-edit="-1">Banda jodo</button></div><form id="mf" class="box" hidden></form>`}
-function mateForm(i){const m=set.team[i]||{n:'',p:'',t:[]},f=$('mf');f.hidden=false;f.dataset.i=i;
- f.innerHTML=`<h2>${i<0?'Naya banda':esc(m.n)}</h2><div class="two"><label>Naam<input id="t-n" required maxlength="40" value="${esc(m.n)}"></label><label>WhatsApp number<input id="t-p" type="tel" maxlength="20" value="${esc(pretty(m.p))}" placeholder="0300 1234567"></label></div><p class="s dim">Kaun si queries is ko milengi?</p><div class="seg">${Object.entries(TOP).map(([k,[t]])=>`<label><input type="checkbox" value="${k}" ${m.t.includes(k)?'checked':''}>${t}</label>`).join('')}</div><div class="act"><button class="btn go">Save karo</button>${i<0?'':'<button type="button" class="btn" data-rm>Hatao</button>'}</div>`;f.scrollIntoView({block:'nearest'});$('t-n').focus()}
-const cant=e=>e.message==='ask'?'Purani chats mit jayengi. Pakka hai to button dobara dabao.':e.message==='lamba'?'Bohat lamba hai. Ready jawab thore chote karo.':e.status===401||e.status===403||e===0||e===1?'Is ke liye Admin wali key chahiye.':'Save nahi hua. Dobara koshish karo.';
-async function drawAcc(){
- const M=org?.extra?.media_preprocessing||{},un=accts.some(a=>a.service==='whatsapp-web'&&a.status==='connected');
- if(!demo&&!agents.length)try{[agents,[org]]=await Promise.all([get('agents?select=id,name,extra&user_id=is.null&deleted_at=is.null&order=name'),get('organizations?select=id,name,extra&limit=1')]);if(tab==='more'&&agents.length)return drawAcc()}catch{}
- $('acc').innerHTML=`<div class="box"><h2>Ye device kis ka hai?</h2><label>Naam<select id="s-me"><option value="">Kisi ek ka nahi</option>${set.team.map(m=>`<option ${m.n===me?'selected':''}>${esc(m.n)}</option>`).join('')}</select></label><p class="s dim">Naam chunne par Chats mein "Mere" ka filter aa jata hai.</p></div>
- ${agents.map((a,i)=>`<form class="box" data-agent="${i}"><h2>AI agent: ${esc(a.name)}</h2><label class="sw">Customers ko khud jawab de<input type="checkbox" name="on" ${a.extra?.mode==='active'||!a.extra?.mode?'checked':''} ${un&&(a.extra?.mode==='inactive')?'disabled':''}></label>${un?`<p class="s dim">${a.extra?.mode==='inactive'?'Number unofficial link par hai. Agent staff aur family ko bhi jawab de sakta hai aur number ban ho sakta hai, is liye official connection tak band hai.':'Agent chalu hai aur number unofficial link par hai. Isay band karna behtar hai.'}</p>`:''}<label>Hidayat<textarea name="ins" rows="9">${esc(a.extra?.instructions||'')}</textarea></label><button class="btn go">Agent save karo</button></form>`).join('')}
- <form class="box" id="s-v"><h2>Voice aur photo samajhna</h2><label class="sw">Voice ko likhai mein badlo<input type="checkbox" id="v-on" ${M.mode==='active'?'checked':''}></label><p class="s dim">Chalu karne par is number par aane wali har voice aur photo Google ko jati hai, staff aur groups ki bhi. Voice ki likhai chat mein neeche nazar aati hai aur query bhi us se samjhi jati hai.</p><label>Zuban<input id="v-l" maxlength="40" value="${esc(M.language||'Roman Urdu')}"></label><button class="btn go">Voice save karo</button></form>
- <form class="box" id="s-r"><h2>Ready jawab</h2>${ready().map(([t,x])=>`<div class="mate"><label>Kab bhejna hai<input maxlength="60" value="${esc(t)}"></label><label>Message<textarea rows="3" maxlength="700">${esc(x)}</textarea></label></div>`).join('')}<div class="act"><button class="btn go">Jawab save karo</button><button type="button" class="btn" id="r-add">Aur jodo</button></div><p class="s dim">Kisi jawab ko hatane ke liye us ka message khali kar do.</p></form>
- <form class="box" id="s-d"><h2>Chats kitne din rakhni hain</h2><label>Din, 1 se 365<input id="d-n" type="number" min="1" max="365" required value="${esc(org?.extra?.retention_days||365)}"></label><p class="s dim">Is se purani chats hamesha ke liye mit jati hain.</p><button class="btn">Din save karo</button></form>
- <div class="box"><h2>WhatsApp number</h2>${accts.map(a=>`<div><h3>${esc(pretty(digits(a.extra?.phone_number||a.address))||a.address)}</h3><p>${a.status==='connected'?'Juda hua hai':'Juda nahi hai'}, ${a.service==='whatsapp'?'official Meta connection':'unofficial link'}</p>${a.service==='whatsapp-web'?'<p class="s dim">Unofficial link se WhatsApp number ban kar sakta hai. Is app se is number par message nahi bhejte.</p>':''}</div>`).join('')||'<p>Koi number juda nahi hai.</p>'}<div class="act"><a class="btn" href="https://web.openbsp.dev/integrations/whatsapp" target="_blank" rel="noopener">Official number jodo</a><button class="btn" id="out">${demo?'Namoona band karo':'Is device se key hatao'}</button></div></div>`;
- $('out').onclick=()=>{try{localStorage.removeItem('kk-inbox-key')}catch{}location.reload()};
- $('s-me').onchange=e=>{me=e.target.value;try{localStorage.setItem('kk-inbox-me',me)}catch{}draw()};
- const run=(f,job,ok)=>{f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.btn');b.disabled=true;try{await job(f);toast(ok)}catch(x){toast(cant(x))}b.disabled=false}};
- const patch=async(t,id,extra)=>{if(demo)return{extra};const r=await api(`/rest/v1/${t}?id=eq.${id}&select=id,name,extra`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({extra})});if(!r?.[0])throw 0;return r[0]};
- $('acc').querySelectorAll('[data-agent]').forEach(f=>run(f,async()=>{const i=+f.dataset.agent,on=f.on.checked;if(on&&un&&agents[i].extra?.mode==='inactive')throw 1;const r=await patch('agents',agents[i].id,{instructions:f.ins.value.trim(),mode:on?'active':'inactive'});agents[i]={...agents[i],extra:{...agents[i].extra,...r.extra}};drawAcc()},'Agent save ho gaya'));
- const orgp=async x=>{const q=await patch('organizations',org.id,x);org={...org,extra:{...org.extra,...q.extra}}};
- run($('s-v'),()=>orgp({media_preprocessing:{mode:$('v-on').checked?'active':'inactive',language:$('v-l').value.trim()||'Roman Urdu'}}),'Voice ki setting save ho gayi');
- let old=org?.extra?.retention_days||365;run($('s-d'),async f=>{const n=+$('d-n').value,b=f.querySelector('.btn');if(n<old&&b.dataset.ok!==String(n)){b.dataset.ok=n;b.textContent=`Haan, ${n} din se purani mita do`;throw{message:'ask'}}await orgp({retention_days:n});old=n;b.textContent='Din save karo'},'Save ho gaya');
- run($('s-r'),()=>saveSet({...set,ready:[...$('s-r').querySelectorAll('.mate')].map(d=>[d.querySelector('input').value.trim()||'Jawab',d.querySelector('textarea').value.trim()]).filter(x=>x[1])}),'Jawab save ho gaye');
- $('r-add').onclick=()=>{$('s-r').querySelector('.act').insertAdjacentHTML('beforebegin','<div class="mate"><label>Kab bhejna hai<input maxlength="60"></label><label>Message<textarea rows="3" maxlength="700"></textarea></label></div>');[...$('s-r').querySelectorAll('.mate input')].at(-1).focus()}}
-const NAV=[['inbox','chat','Chats'],['board','board','Leads'],['team','team','Team'],['report','rep','Report'],['more','set','Settings']];
-function show(t){tab=t;for(const[k]of NAV)$(k).hidden=k!==t;if(t!=='inbox')document.body.classList.remove('chat','lead');$('rail').innerHTML=NAV.map(([k,i,n])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('');if(t==='more')drawAcc();if(t==='team')drawTeam();draw()}
-
-function sample(){
- const T=m=>new Date(Date.now()-m*6e4).toISOString(),R=[['Gul Zaman','923005550101','whatsapp',[['i','Assalam o alaikum',52],['i','Hino 500 ki pichli kamani chahiye 4 adad, Multan. Rate kya hai?',50]]],['','923005550102','whatsapp',[['i','Hello! Can I get more info on this?',64]]],['Ustad Rafiq','923005550103','whatsapp',[['i','Mazda T3500 ki agli mil jayegi?',300],['o','Ji mil jayegi. Kitni chahiye aur kis sheher se hain?',290],['v','Bhai do adad chahiye, Chamra Chorangi par dukaan hai meri',95]]],['Bismillah Autos','923005550104','whatsapp',[['i','Dealer banna hai Faisalabad ke liye',900],['o','Shukriya. Apni dukaan ka naam aur pata bhej dein, team rabta karegi.',880]]],['Haji Akram','923005550105','whatsapp',[['i','22 wheeler Nissan pichli 6 adad ka rate dein',1500],['o','Haji sahab rate bhej diya hai, dekh lein.',1440],['i','Theek hai, kal batata hoon',1430]]],['Naveed Transport','923005550106','whatsapp',[['o','Aap ka order likh liya hai.',3000],['i','Shukriya bhai',2990]]],['Sajid Quetta','923005550107','whatsapp-web',[['i','دس ویلر کا سیٹ کتنے کا ہے؟',180]]],['Production group','1203@g.us','whatsapp-web',[['i','Aaj ka maal nikal gaya',240]]]];
- R.forEach(([n,a,s,M],i)=>{const id='d'+i,all=M.map(([w,t,ago],j)=>({id:id+'-'+j,conversation_id:id,sender_address:w==='o'?null:a,timestamp:T(ago),status:w==='o'?{read:1}:{},content:w==='v'?{type:'file',kind:'audio',file:{demo:1},artifacts:[{type:'text',text:t}]}:{type:'text',kind:'text',text:t}}));convs.set(id,{id,service:s,address:a,organization_address:'x',type:/@g/.test(a)?'group':'direct',name:null,last:all.at(-1),all});names.set(nk(s,a),{name:n})});
- const P=(i,l,n='')=>people.push({id:'p'+i,name:R[i][0],addresses:[{phone:R[i][1]}],notes:TAG+JSON.stringify(l)+(n?'\n'+n:'')});P(2,{st:'baat',truck:'Mazda T3500',part:'Agli',qty:'2',city:'Karachi',next:day()});P(3,{st:'baat',city:'Faisalabad',next:day(1)},'Dealer banna chahta hai');P(4,{st:'rate',truck:'Nissan 22 wheeler',part:'Pichli',qty:'6',city:'Sukkur',next:day()});P(5,{st:'order',truck:'Hino 500',part:'Agli aur pichli',qty:'8',city:'Hyderabad'});
- accts=[{service:'whatsapp',address:'923005550100',status:'connected'}];convs.forEach(c=>c.all.forEach(learn));org={id:'demo',name:'Namoona',extra:{retention_days:365}};agents=[{id:'a',name:'KK Sales Agent',extra:{mode:'inactive',instructions:'Customer se gaari, model, tadaad aur sheher poocho. Rate khud se mat batao.'}}];
- set={ready:null,team:[{n:'Bilal',p:'923005550201',t:['rate']},{n:'Umair',p:'923005550202',t:['maal','masla']}]}}
-async function start(k,d){
- key=k;demo=d;const b=$('in');b.disabled=true;b.textContent='Khul raha hai';$('lerr').hidden=true;
- try{if(d)sample();else{await loadAll();try{localStorage.setItem('kk-inbox-key',k)}catch{}timer=setInterval(poll,5000)}$('login').hidden=true;$('app').hidden=false;$('demo').hidden=!d;show('inbox');if(d&&innerWidth>=760)openChat('d2',false)}
- catch(e){key='';$('lerr').hidden=false;$('lerr').textContent=e.status===401||e.status===403?'Ye key kaam nahi kar rahi. Poori key dobara copy karo.':'OpenBSP se rabta nahi hua. Internet dekho aur dobara koshish karo.'}
- b.disabled=false;b.textContent='Andar jao'}
-
-$('login').firstElementChild.onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();if(!k){$('key').focus();return}$('key').value='';start(k,false)};$('try').onclick=()=>start('',true);
-$('rail').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t)show(t)};$('chips').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){filt=k;draw()}};
-$('q').oninput=e=>{q=e.target.value.trim();draw()};$('list').onclick=e=>{const b=e.target.closest('.c');if(b)openChat(b.dataset.id)};
-$('back').onclick=()=>history.state?.c?history.back():shut();onpopstate=()=>{if(document.body.classList.contains('lead'))document.body.classList.remove('lead');shut()};
-$('mk').onclick=$('who').onclick=()=>{if(!group(convs.get(cur)))openLead()};$('lx').onclick=()=>document.body.classList.remove('lead');$('lead').querySelector('form').onsubmit=saveLead;
-$('cols').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const c=convOf(people.find(p=>p.id===b.dataset.p));if(!c)return toast('Is lead ki chat nahi mili');show('inbox');openChat(c.id);openLead()};
-$('tm').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;if(d.open){show('inbox');openChat(d.open)}else if(d.edit)mateForm(+d.edit);else if('rm'in d){const i=+$('mf').dataset.i;saveSet({...set,team:set.team.filter((_,j)=>j!==i)}).then(()=>{drawTeam();toast('Hata diya')}).catch(x=>toast(cant(x)))}
- else if(d.share){const n=set.team[d.share].n,L=mine(n).slice(0,8);if(demo){e.preventDefault()}Promise.allSettled(L.map(c=>{const p=person(c),l=leadOf(p)||{st:'naya',at:now(),next:day()};return keep(c,{...l,who:n,sh:now()},p?.name,noteOf(p),{keepalive:true})})).then(R=>{drawTeam();draw();toast(R.some(x=>x.status==='rejected')?'Kuch queries par nishan nahi laga':'In par "bhej di" ka nishan lag gaya')})}};
-$('tm').addEventListener('submit',async e=>{e.preventDefault();const i=+e.target.dataset.i,n=$('t-n').value.trim();let p=digits($('t-p').value);if(/^0\d{10}$/.test(p))p='92'+p.slice(1);if(p&&(p.length<11||p.length>15))return toast('Number poora likho, jaise 0300 1234567');if(set.team.some((m,j)=>m.n===n&&j!==i))return toast('Is naam ka banda pehle se hai');const m={n,p,t:[...e.target.querySelectorAll(':checked')].map(x=>x.value)},T=set.team.map(x=>({...x,t:x.t.filter(k=>!m.t.includes(k))}));i<0?T.push(m):T[i]=m;try{await saveSet({...set,team:T});document.activeElement?.blur();drawTeam();draw();toast('Save ho gaya')}catch(x){toast(cant(x))}});
-$('msgs').onclick=async e=>{if(e.target.id!=='old')return;e.target.disabled=true;const id=cur;try{const r=(await get(`messages?select=${MC}&conversation_id=eq.${id}&timestamp=lt.${encodeURIComponent(msgs[0].timestamp)}&order=timestamp.desc&limit=80`)).reverse();if(cur!==id)return;more=r.length===80;msgs=[...r,...msgs];drawMsgs('old')}catch{e.target.disabled=false;toast('Purane message nahi khule')}};
-$('foot').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rb')$('ready').hidden=!$('ready').hidden;else if(b.id==='att')$('file').click();else if(b.id==='mic')mic();else if(b.dataset.r){const t=ready()[b.dataset.r][1];$('ready').hidden=true;if($('txt')){$('txt').value=t;$('txt').focus();grow()}else try{await navigator.clipboard.writeText(t);toast('Copy ho gaya. WhatsApp mein paste karo.')}catch{toast('Copy nahi hua')}}};
-const grow=()=>{const t=$('txt');t.style.height='44px';t.style.height=Math.min(130,t.scrollHeight+2)+'px'};
-$('foot').oninput=grow;$('foot').onkeydown=e=>{if(e.target.id==='txt'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('send').requestSubmit()}};
-$('foot').addEventListener('submit',e=>{e.preventDefault();const t=$('txt').value.trim();if(!t)return;if(t.length>4096)return toast('Message bohat lamba hai');$('txt').value='';grow();push({type:'text',kind:'text',text:t})});
-$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pushFile(f,f.type.startsWith('image/')?'image':'document',f.name)};
-document.addEventListener('visibilitychange',poll);let sv='';try{sv=localStorage.getItem('kk-inbox-key')||''}catch{}if(sv)start(sv,false);
-}
-</script>
-</body>
-</html>
+</script></body></html>
