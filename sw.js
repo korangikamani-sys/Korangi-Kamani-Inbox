@@ -1,5 +1,5 @@
 // GoldBot: phone alert, aur net na ho to app phir bhi khule
-const V = "goldbot-1", FILES = ["./", "manifest.webmanifest", "icon-192.png"];
+const V = "goldbot-2", FILES = ["./", "app.js", "chart.js", "archivo.woff2", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(FILES))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("goldbot-") && x !== V).map((x) => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener("fetch", (e) => {

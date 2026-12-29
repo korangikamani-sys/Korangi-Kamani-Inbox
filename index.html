@@ -1,154 +1,79 @@
 <!DOCTYPE html>
 <html lang="ur-Latn"><head><meta charset="utf-8"><title>GoldBot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="description" content="Demo gold trading bot, live. Sab nakli paisa hai.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#ffc629"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GoldBot">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@700;800&display=swap">
+<meta name="theme-color" content="#0f1624"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="GoldBot">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#15130e,#f4f0e3);--mut:light-dark(#625d50,#b4ad9a);--line:light-dark(#e2ded2,#3a362c);--gold:#ffc629;--on:#15130e;--up:light-dark(#0b7a43,#5fd397);--dn:light-dark(#c2331a,#ff8d74)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--gold)}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Schibsted Grotesk",Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
-h2{font-size:26px}p{margin:0}.m{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
-.band{padding:clamp(28px,5vw,52px) max(16px,5vw)}.in{max-width:1040px;margin:auto}
-.big{font-size:clamp(34px,9vw,56px)}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--bg:#0f1624;--pan:#182133;--line:#29344b;--ink:#f2f5fa;--mut:#9caac2;--up:#25c98f;--dn:#ff6371;--gold:#ecbc4b;--pad:max(16px,4vw)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 16px/1.45 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}h2{font-size:20px;font-weight:650;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.m{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}.wrap{max-width:1120px;margin:auto;padding:0 var(--pad)}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:8px;background:var(--gold);color:#1b1303;font-weight:650}.btn.q{background:none;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.5}
+.side{display:inline-block;padding:1px 7px;border-radius:4px;font-size:14px;font-weight:700;line-height:1.5}.side.b{background:#12493a;color:#7ff0c8}.side.s{background:#5a2230;color:#ffb6bd}
+/* upar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:750;font-stretch:112%;font-size:18px}.logo img{width:28px;height:28px;border-radius:6px}.logo span{font-weight:500;font-stretch:100%;font-size:14px;color:var(--gold);border:1px solid #6b5a2c;border-radius:4px;padding:0 6px}
+.live{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--mut)}.live i{width:9px;height:9px;border-radius:50%;background:var(--mut)}.live.on{color:var(--up)}.live.on i{background:var(--up);animation:p 2s infinite}.live.bad{color:var(--dn)}.live.bad i{background:var(--dn)}@keyframes p{50%{opacity:.3}}
+#demo{position:sticky;top:0;z-index:5;background:var(--gold);color:#1b1303;font-weight:600}#demo div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}#demo button{border:1px solid #1b1303;background:none;border-radius:6px;min-height:36px;padding:0 12px;font-weight:650;white-space:nowrap}
+/* balance */
+.bal{padding-top:14px;padding-bottom:20px}.bal h1{font-size:clamp(42px,12.4vw,64px);font-weight:700;font-stretch:108%;letter-spacing:-.025em;line-height:1.08}.bal h1 small{font-size:.5em;color:var(--mut);font-weight:600}
+.pl{display:flex;gap:6px 26px;flex-wrap:wrap;margin-top:8px}.pl b{font-weight:650}
+/* khuli trade: is app ki pehchan yeh patti hai */
+.pos{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pos .t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.pos .t h2 .side{margin-right:8px;vertical-align:2px}.pos .now+p{text-align:right}.pos .now{font-size:clamp(24px,7.6vw,30px);font-weight:700;font-stretch:104%;letter-spacing:-.02em;line-height:1.05;text-align:right;white-space:nowrap}
+.trk{position:relative;height:74px;margin:6px 4px 2px}.trk .r{position:absolute;left:0;right:0;top:44px;height:6px;border-radius:3px;background:#2d3a54}.trk .f{position:absolute;top:44px;height:6px;border-radius:3px}
+.trk .p{position:absolute;top:37px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ink);border:5px solid var(--gold);transition:left .6s}.trk .v{position:absolute;top:6px;transform:translateX(-50%);font-weight:650;white-space:nowrap;transition:left .6s}.trk .e{position:absolute;top:39px;width:2px;height:16px;background:var(--mut)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:15px}.ends div:last-child{text-align:right}.ends b{display:block;font-size:17px;font-weight:650}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.kv dt{font-size:14px;color:var(--mut)}.kv dd{font-weight:650;font-size:17px}
+.why{margin-top:14px;font-size:15px;color:var(--mut)}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;margin-top:6px}.ask p{font-size:15px;color:var(--mut)}.ask b{display:block;color:var(--ink);font-size:16px;font-weight:650}.ask .bs{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* chart */
+.chh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:22px;padding-bottom:8px}#px{font-size:24px;font-weight:700;letter-spacing:-.01em;transition:color .5s}#px.u{color:var(--up);transition:none}#px.d{color:var(--dn);transition:none}
+#ch{height:320px;margin-bottom:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* trades */
+.sum{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;margin:14px 0 4px}.sum dt{font-size:14px;color:var(--mut)}.sum dd{font-size:19px;font-weight:700}
+.tb{margin-top:10px}.hd,.tr summary{display:grid;grid-template-columns:1.25fr 1fr .8fr 1fr;gap:8px;align-items:center}.hd{font-size:14px;color:var(--mut);padding:8px 0;border-bottom:1px solid var(--line)}.hd span:nth-child(n+2),.tr summary>span:nth-child(n+2){text-align:right}
+.tr{border-bottom:1px solid var(--line)}.tr summary{list-style:none;padding:12px 0;cursor:pointer;min-height:64px}.tr summary::-webkit-details-marker{display:none}.tr small{display:block;font-size:14px;color:var(--mut);margin-top:3px;white-space:nowrap}.tr .pr{font-weight:700;font-size:17px}.tr .kv{margin:0;padding:12px 0 4px;border-top:0}.tr .why{margin:8px 0 16px}
+.none{padding:26px 0;text-align:center;color:var(--mut)}.none b{display:block;color:var(--ink);font-size:17px;font-weight:650;margin-bottom:4px}.none .btn{margin-top:14px}
+.note{font-size:14px;color:var(--mut);margin-top:14px;max-width:68ch}
+@media(min-width:900px){.home{display:grid;grid-template-columns:420px 1fr;gap:0 40px;align-items:start}.home .c2{grid-column:2;grid-row:1/9}.home .c1{grid-column:1}#ch{height:460px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.c2 .wrap,.c1 .wrap{padding-left:0;padding-right:0}.home{max-width:1120px;margin:auto;padding:0 var(--pad)}.bal h1{font-size:54px}}
+/* details */
+.sec{padding:22px 0;border-bottom:1px solid var(--line)}.sec:last-child{border:0}.row{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:11px 0;border-top:1px solid #202a3f}.row:first-child{border:0}.row p{grid-column:1/-1;font-size:15px;color:var(--mut)}.row a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--mut)}.list{margin-top:8px}
+.strip{display:flex;gap:2px;height:64px;margin-top:14px}.strip i{flex:1;height:50%;border-radius:1px;background:var(--dn);align-self:flex-end}.strip i.y{background:var(--up);align-self:flex-start}
+.yr{display:grid;grid-template-columns:48px 1fr 1fr 66px;align-items:center;padding:5px 0}.yr div{height:16px;display:flex}.yr .l{justify-content:flex-end;border-right:1px solid var(--mut)}.yr .l i{background:var(--dn)}.yr .r i{background:var(--up)}.yr b{text-align:right;font-weight:600}
+@media(min-width:900px){#vD .g{columns:2;column-gap:56px}.sec{break-inside:avoid}}
+/* neeche */
+nav{position:fixed;inset:auto 0 0;z-index:6;background:#131b2b;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:0 1 200px;min-height:62px;border:0;background:none;color:var(--mut);display:grid;place-items:center;align-content:center;gap:3px;font-size:14px;font-weight:600}nav button[aria-current]{color:var(--gold)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#codeF{display:flex;gap:8px;margin-top:16px}#code{flex:1;font:inherit;min-height:46px;padding:0 12px;border:1px solid var(--mut);border-radius:8px;background:var(--pan);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-.hero{background:var(--gold);color:var(--on)}header.hero{padding-top:max(clamp(28px,5vw,52px),env(safe-area-inset-top))}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;font-weight:600}
-.top button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--on);color:#fff;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2459e0;outline-offset:2px}
-.top button:disabled{opacity:.55}h1{font-size:clamp(34px,8.5vw,56px)}#sub{margin-top:10px;font-size:17px;max-width:60ch}
-.split{display:grid;gap:26px 48px;margin-top:26px}@media(min-width:760px){.split{grid-template-columns:4fr 5fr;align-items:center}}
-.cash{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}.cash span{display:block;font-size:15px;font-weight:500}.cash .big{font-size:clamp(28px,7.6vw,44px)}
-#ch{height:clamp(270px,60vw,350px);margin:0;border-radius:14px;background:#ffdc7a}#ch text{paint-order:stroke;stroke:#ffdc7a;stroke-width:5px;stroke-linejoin:round;fill:#15130e;font-weight:600;font-size:14px}#ch .w{fill:#fff;stroke:none}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#0b7a43;margin-right:9px}.dot.x{background:#c2331a}.dot.on{animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}.top div{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-</style>
-<header class="band hero"><div class="in"><div class="top"><span><i class="dot x" id="dot"></i><span id="state">GoldBot</span></span><div><button id="go">Naya data lao</button></div></div>
-<h1 id="h">Data aa raha hai</h1><p id="sub">Demo trading. Sab nakli paisa hai.</p>
-<div class="split" id="heroBody" hidden><div class="cash" id="cash"></div><svg id="ch" role="img" aria-label="Gold ka live chart"></svg></div></div></header>
-<section class="band" id="codeS" hidden><div class="in"><h2>Apna code daalo</h2><p class="m" style="margin-top:8px;max-width:60ch">Jo link mila tha us ke aakhir mein #k= ke baad wala hissa. Poora link paste karo to bhi chalega.</p>
-<form id="codeF" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px"><label for="code" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Code</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 240px;font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn">Kholo</button></form></div></section>
-<main id="main" hidden>
-<style>.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--gold);color:var(--on);cursor:pointer}.btn:disabled{opacity:.55}.set{background:light-dark(#15130e,#0f0e0a);color:#f4f0e3}.set .bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.set p{margin-top:10px;max-width:60ch;color:#d8d1bd}</style>
-<section class="band set" id="setS" hidden><div class="in"><h2 id="setH">Trade lagte hi phone par alert</h2><p id="setP"></p><div class="bs"><button class="btn" id="on" hidden>Alert on karo</button><button class="btn" id="inst" hidden>App phone par lagao</button><button class="btn" id="cc" hidden>Code copy karo</button></div></div></section>
-<style>
-.list{margin-top:16px;border-top:2px solid var(--ink)}.row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}.row b{font-variant-numeric:tabular-nums}.row p{grid-column:1/-1;font-size:15px;color:var(--mut)}
-</style>
-<section class="band"><div class="in"><h2>Bot abhi kya kar raha hai</h2><p class="m" id="seen" style="margin-top:8px"></p><div class="list" id="log"></div></div></section>
-<section class="band" style="border-top:1px solid var(--line)"><div class="in"><h2>Trades: kitna lagaya, kitna aaya</h2><p class="m" id="tnote" style="margin-top:8px"></p><div class="list" id="trades"></div></div></section>
-<style>
-.acc{background:light-dark(#15130e,#0f0e0a);color:#f4f0e3}.acc .m{color:#b4ad9a}.acc .g{display:grid;gap:20px 48px}@media(min-width:760px){.acc .g{grid-template-columns:300px 1fr;align-items:end}}
-.acc .big{color:var(--gold);font-size:clamp(56px,16vw,92px)}.strip{display:flex;gap:2px;height:120px;align-items:center;position:relative}.strip:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#6b6555}
-.strip i{flex:1;height:46%;border-radius:2px}.strip .y{background:var(--gold);align-self:flex-start;margin-top:4px}.strip .n{border:1.5px solid #8d8672;align-self:flex-end;margin-bottom:4px}.ends{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
-</style>
-<section class="band acc"><div class="in g"><div><h2>Roz ki accuracy</h2><div class="big" id="ap" style="margin-top:12px"></div><p id="at"></p></div><div><div class="strip" id="strip" role="img"></div><div class="ends m"><span id="s0"></span><span>upar sahi, neeche ghalat</span><span id="s1"></span></div></div><p class="m" style="grid-column:1/-1" id="an"></p></div></section>
-<style>svg{display:block;width:100%;height:200px;margin-top:16px}svg text{font:500 14px Inter,sans-serif;fill:var(--mut)}.two{display:grid;gap:44px 56px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}</style>
-<section class="band" id="eqS"><div class="in"><h2>Demo balance</h2><p class="m" id="eqT" style="margin-top:8px"></p><svg id="eq"></svg></div></section>
-<section class="band" style="border-top:1px solid var(--line)"><div class="in two"><div><h2>Claude ka note</h2><div class="list" id="notes"></div></div><div><h2>Ghaltiyan, 7 din</h2><div class="list" id="errs"></div></div></div></section>
-<section class="band" style="border-top:1px solid var(--line)"><div class="in two"><div><h2>Aane wali bari news</h2><div class="list" id="news"></div></div><div><h2>Gold ki khabrein</h2><div class="list" id="heads"></div></div></div></section>
-<style>.yr{display:grid;grid-template-columns:52px 1fr 1fr 72px;align-items:center;gap:0;padding:6px 0;font-variant-numeric:tabular-nums}.yr div{height:22px;display:flex}.yr .l{justify-content:flex-end;border-right:2px solid var(--ink)}.yr .l i{background:var(--dn)}.yr .r i{background:var(--up)}.yr b{text-align:right}</style>
-<section class="band" id="btS" style="border-top:1px solid var(--line)"><div class="in two"><div><h2 id="btH"></h2><p class="m" id="btP" style="margin-top:12px"></p></div><div id="bt"></div></div></section>
-<section class="band hero" id="alS" hidden><div class="in"><h2>Phone alert on hai</h2><p style="margin-top:10px;max-width:60ch" id="alP">Trade lagte aur band hote hi is phone par message aayega.</p><p style="margin-top:14px"><button class="btn" id="test" style="background:var(--on);color:#fff">Test alert bhejo</button></p></div></section>
+<header class="wrap bar"><div class="logo"><img src="icon-192.png" alt="">GoldBot <span>Demo</span></div><div class="live" id="live" role="status"><i></i><b id="liveT" style="font-weight:600">Aa raha hai</b></div></header>
+<div id="demo" hidden><div class="wrap"><p>Namoona, asli trades nahi</p><button id="demoX">Band karo</button></div></div>
+<section class="wrap" id="codeS" hidden style="padding-top:30px"><h2 id="codeH">Apna code daalo</h2><p class="m" style="margin-top:6px">Jo link mila tha woh poora yahan paste karo.</p>
+<form id="codeF"><input id="code" aria-label="Code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Kholo</button></form></section>
+<main id="vT" class="home" hidden>
+<div class="c1"><section class="wrap bal"><p class="m">Demo balance</p><h1 id="bal"></h1><div class="pl"><span class="m">Aaj <b id="day"></b></span><span class="m">Kul profit <b id="tot"></b></span></div></section>
+<section class="wrap"><div class="pos" id="pos"></div>
+<div class="ask" id="ask" hidden><p><b id="askH"></b><span id="askP"></span></p><div class="bs"><button class="btn" id="on" hidden>On karo</button><button class="btn" id="inst" hidden>Lagao</button><button class="btn q" id="cc" hidden>Code copy karo</button></div></div></section></div>
+<section class="c1"><div class="wrap" style="padding-top:20px;padding-bottom:16px"><h2>Trades</h2><dl class="sum" id="sum"></dl><div class="tb" id="tb"></div><p class="note" id="tn"></p></div></section>
+<section class="c2"><div class="wrap chh"><h2>Gold</h2><span id="px"></span><span id="chg"></span></div><div id="ch" role="img" aria-label="Gold ka 4 ghante wala chart"></div></section>
 </main>
-<script>
-{
-const $=i=>document.getElementById(i),API="https://wgtdygjohhjhijaxidzq.supabase.co/functions/v1/goldbot-view";
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const usd=(v,d=0)=>(v<0?"-$":"$")+Math.abs(+v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
-const sg=v=>(v>0?"+":"")+usd(v),cl=v=>v>0?"up":v<0?"dn":"";
-const D=["Itwar","Peer","Mangal","Budh","Jumerat","Juma","Hafta"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const day=s=>{const[y,m,d]=s.slice(0,10).split("-");return+d+" "+M[m-1]};
-const pk=s=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Karachi",weekday:"short",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));return D[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)]+" "+p.day+" "+M[p.month-1]+", "+p.hour+":"+p.minute+" "+p.dayPeriod};
-const ago=m=>m<2?"abhi abhi":m<90?Math.round(m)+" minute pehle":m<2880?Math.round(m/60)+" ghante pehle":Math.round(m/1440)+" din pehle";
-let last=null;
-const row=(a,b,c,txt)=>{const r=el("div","row");const x=el("span",0,a);x.style.fontWeight=600;r.append(x,el("b",c,b));if(txt)r.append(el("p",0,txt));return r};
-const fill=(id,rows,none)=>{$(id).replaceChildren(...(rows.length?rows:[Object.assign(el("p","m",none),{style:"padding:14px 0"})]))};
-function draw(d){
- last=d;const s=d.status;$("heroBody").hidden=!s;$("main").hidden=false;
- const t=d.totals||{n:d.trades.length,win:d.trades.filter(x=>x.profit>0).length,risk:d.trades.reduce((a,x)=>a+ +x.risk,0),profit:d.trades.reduce((a,x)=>a+ +x.profit,0)};
- const old=d.status_at?(Date.parse(d.now)-Date.parse(d.status_at)+(d.seen?Date.now()-d.seen:0))/6e4:1e9;
- if(!s){$("h").textContent="Bot abhi shuru nahi hua";$("sub").textContent="Shuru hote hi yahan khud data aa jayega."}
- else{
-  const cloud=s.start!=null,dead=old>20;
-  $("dot").className="dot "+(dead||!cloud?"x":s.open?"on":"");$("state").textContent=dead?"Khamosh, "+ago(old):cloud?(s.open?"Live":"Market band"):"Shuru nahi hua";
-  $("h").textContent=dead&&cloud?"Bot se khabar nahi aa rahi":!cloud?"Bot abhi shuru nahi hua":s.halted?"Bot ne khud ko rok liya":s.trade?s.trade.side+" trade khuli hai":s.open?"Signal ka intezar hai":"Market band hai";
-  $("sub").textContent=(cloud?(s.trade?"Lagaya "+usd(s.trade.risk)+", abhi "+sg(s.trade.profit)+". Stop loss "+usd(s.trade.stop,2)+".":(s.plan||s.text)+"."):"Server wala bot lagna baqi hai.")+" Demo hai, asli paisa nahi.";
-  const c=[["Trades lagi",String(t.n+(s.trade?1:0)),""],["Jeeti",t.n?t.win+" ("+Math.round(100*t.win/t.n)+"%)":"0",""],["Risk lagaya",usd(+t.risk+(s.trade?+s.trade.risk:0)),""],["Nafa ya nuqsan",(t.profit>0?"+":"")+usd(t.profit),""],["Demo balance",usd(s.equity),""],["Aaj",(s.today>0?"+":"")+usd(s.today),""]];
-  $("cash").replaceChildren(...c.map(([a,b])=>{const x=el("div");x.append(el("span",0,a),el("div","big",b));return x}));
-  chart();
- }
- fill("log",(d.log||[]).slice(0,12).map(x=>row(x.text,"","",{candle:"Candle",trade:"Trade",market:"Market",news:"News",system:"Bot"}[x.kind]+", "+pk(x.at))),"Bot ki harkatein yahan aayengi.");
- $("tnote").textContent=t.n?t.n+" trades band hui. Lagaya matlab stop lagne par zyada se zyada kitna jata.":"Abhi koi trade band nahi hui. Is rule par mahine mein taqreeban 2 trades aati hain.";
- fill("trades",[...(s&&s.trade?[row(s.trade.side+", "+s.trade.lots+" lot (khuli hai)",sg(s.trade.profit),cl(s.trade.profit),"Lagaya "+usd(s.trade.risk)+". "+usd(s.trade.entry,2)+" par "+day(s.trade.time)+". "+s.trade.reason)]:[]),...d.trades.map(x=>row(x.side+", "+x.lots+" lot",sg(x.profit),cl(x.profit),"Lagaya "+usd(x.risk)+". "+day(x.entry_time)+" se "+(x.exit_time?day(x.exit_time):"")+", "+usd(x.entry,2)+" se "+usd(x.exit,2)+". "+(x.result||"")))],"Pehli trade ka intezar hai.");
- const k=d.calls.filter(x=>x.ok!==null).slice(0,60).reverse(),y=k.filter(x=>x.ok).length,now=d.calls.find(x=>x.ok===null);
- $("ap").textContent=k.length?Math.round(100*y/k.length)+"%":"--";$("at").textContent=k.length?k.length+" din mein "+y+" andaze sahi":"Data ka intezar";
- $("strip").setAttribute("aria-label",$("at").textContent);$("strip").replaceChildren(...k.map(x=>{const i=el("i",x.ok?"y":"n");i.title=day(x.day)+": "+(x.call>0?"upar":"neeche")+(x.ok?" sahi":" ghalat");return i}));
- $("s0").textContent=k.length?day(k[0].day):"";$("s1").textContent=k.length?day(k[k.length-1].day):"";
- $("an").textContent=(now?"Agle din ka andaza: gold "+(now.call>0?"upar":"neeche")+". ":"")+"50% ka matlab sikka uchhalna hai. Purane 1,027 dinon par yeh andaza 50.6% sahi tha, is liye bot is par trade nahi karta. Trade sirf breakout par lagti hai.";
- const q=d.daily;$("eqS").hidden=q.length<2;if(q.length>1){$("eqT").textContent=day(q[0].day)+" se ab tak "+sg(q[q.length-1].equity-(s&&s.start||q[0].equity));line()}
- fill("notes",d.notes.map(n=>row(day(n.day),{theek:"Theek",dhyan:"Dhyan do",masla:"Masla"}[n.level]||"",n.level=="masla"?"dn":n.level=="theek"?"up":"",n.text)),"Roz ka pehla note jald aayega.");
- fill("errs",d.errors.map(e=>row(pk(e.at),"","",e.text)),"Koi ghalti nahi.");
- fill("news",(s&&s.news||[]).map(n=>Array.isArray(n)?n:[n.t,n.title]).map(n=>row(n[1],"","",pk(n[0])+(s.start!=null?". 30 minute pehle aur baad nayi trade nahi.":""))),"Agle 3 din koi bari US news nahi.");
- fill("heads",(s&&s.heads||[]).map(h=>{const r=el("div","row"),a=el(/^https:\/\//.test(h[1])?"a":"span",0,h[0]);if(a.tagName=="A"){a.href=h[1];a.rel="noreferrer";a.target="_blank";a.style.color="inherit"}a.style.gridColumn="1/-1";r.append(a);return r}),"Khabrein abhi nahi mili.");
- const b=d.backtest;$("btS").hidden=!b||!b.years;if(b&&b.years){$("btH").textContent="Purane data par bot "+(b.ret>0?"+":"")+Math.round(b.ret)+"%, sirf gold rakhna "+(b.hold>0?"+":"")+Math.round(b.hold)+"%";
-  $("btP").textContent=day(b.start_day)+" "+b.start_day.slice(0,4)+" se "+b.end_day.slice(0,4)+" tak "+b.trades+" trades, "+Math.round(b.win)+"% jeeti, sab se bari giravat "+Math.abs(b.dd).toFixed(1)+"%. 1R = ek trade ka risk. Purana natija aage ki guarantee nahi.";
-  const n=b.years.map(v=>[v.y,parseFloat(v.r)]),mx=Math.max(...n.map(v=>Math.abs(v[1])));$("bt").replaceChildren(...n.map(([yy,r])=>{const w=el("div","yr"),l=el("div","l"),g=el("div","r"),i=el("i");i.style.width=100*Math.abs(r)/mx+"%";(r<0?l:g).append(i);w.append(el("span",0,yy),l,g,el("b",r<0?"dn":"up",(r>0?"+":"")+r+"R"));return w}))}
-}
-function line(){const d=last;if(!d||d.daily.length<2)return;const v=$("eq"),W=v.clientWidth||600,H=200,q=d.daily.map(x=>+x.equity),a=Math.min(...q),b=Math.max(...q),k=(b-a)||1,X=i=>4+(W-8)*i/(q.length-1),Y=x=>H-30-(H-56)*(x-a)/k,ns="http://www.w3.org/2000/svg",mk=(t,o,x)=>{const e=document.createElementNS(ns,t);for(const i in o)e.setAttribute(i,o[i]);if(x)e.textContent=x;return e};
- v.replaceChildren(mk("polyline",{points:q.map((x,i)=>X(i)+","+Y(x)).join(" "),fill:"none",stroke:"var(--ink)","stroke-width":3,"stroke-linejoin":"round"}),mk("circle",{cx:X(q.length-1),cy:Y(q[q.length-1]),r:6,fill:"#ffc629",stroke:"var(--ink)","stroke-width":2}),mk("text",{x:4,y:14},"Zyada se zyada "+usd(b)),mk("text",{x:4,y:H-6},"Kam se kam "+usd(a)))}
-const NS="http://www.w3.org/2000/svg",S=(t,o,x)=>{const e=document.createElementNS(NS,t);for(const i in o)e.setAttribute(i,o[i]);if(x!=null)e.textContent=x;return e};
-function chart(){const s=last&&last.status,v=$("ch");if(!s||!last.bars){return}
- const W=v.clientWidth||340,H=v.clientHeight||300,n=Math.min(52,Math.floor((W-24)/9)),b=last.bars.concat(s.cur?[s.cur]:[]).slice(-n).map(x=>x.map(Number)),t=s.trade,lv=[["Buy is ke upar",s.top],["Sell is ke neeche",s.bottom]].filter(x=>x[1]!=null&&!t);
- if(t)lv.push([t.side+" yahan lagi",t.entry],["Stop loss",t.stop]);
- const all=b.flatMap(x=>[x[2],x[3]]).concat(lv.map(x=>x[1])),a=Math.min(...all),z=Math.max(...all),Y=p=>38+(H-76)*(z-p)/((z-a)||1),w=(W-24)/b.length,q=[];
- for(const x of b.entries()){const[i,[,o,h,l,c]]=x,X=12+i*w+w/2;q.push(S("line",{x1:X,x2:X,y1:Y(h),y2:Y(l),stroke:"#15130e","stroke-width":1.5}),S("rect",{x:X-w*.36,y:Y(Math.max(o,c)),width:w*.72,height:Math.max(2,Math.abs(Y(o)-Y(c))),rx:1.5,fill:c>=o?"#fff":"#15130e",stroke:"#15130e","stroke-width":1.5}))}
- for(const[m,p]of lv){const y=Y(p),up=y<H/2;q.push(S("line",{x1:0,x2:W,y1:y,y2:y,stroke:"#15130e","stroke-width":2,"stroke-dasharray":"7 6"}),S("text",{x:12,y:up?y-10:y+22},m+" "+usd(p,2)))}
- if(s.price!=null){const y=Y(s.price),x="Gold "+usd(s.price,2);q.push(S("line",{x1:0,x2:W,y1:y,y2:y,stroke:"#c2331a","stroke-width":1.5}),S("rect",{x:W-136,y:y-15,width:128,height:30,rx:7,fill:"#15130e"}),S("text",{x:W-72,y:y+5,"text-anchor":"middle",class:"w"},x))}
- v.replaceChildren(...q)}
-const ro=new ResizeObserver(()=>{line();chart()});ro.observe($("eq"));ro.observe($("ch"));
-function tick(){if(!last||!last.status_at)return;const x=Math.max(0,Math.round((Date.parse(last.now)-Date.parse(last.status_at)+(last.seen?Date.now()-last.seen:0))/1e3));$("seen").textContent="Bot ne aakhri dafa market "+(x<90?x+" second":ago(x/60).replace(" pehle",""))+" pehle dekhi. Har 30 second mein dekhta hai, PC band ho tab bhi."}
-setInterval(tick,1e3);
-const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const clean=x=>(String(x).match(/(?:#k=|^\s*)([\w-]{16,64})\s*$/)||[])[1]||"";
-let key=clean(location.hash);if(key){store.set("goldbot-code",key);history.replaceState(null,"",location.pathname)}else key=store.get("goldbot-code")||"";
-const ask=x=>{$("codeS").hidden=false;$("main").hidden=true;$("heroBody").hidden=true;$("h").textContent=x;$("sub").textContent="Demo trading. Sab nakli paisa hai.";$("state").textContent="GoldBot";$("dot").className="dot x"};
-let busy=false,pub="";
-async function api(body){const r=await fetch(API,{method:body?"POST":"GET",headers:{"x-goldbot-view":key,...(body?{"content-type":"application/json"}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(2e4)});if(!r.ok)throw{status:r.status};return r.json()}
-async function load(){if(busy)return;if(!key)return ask("Code chahiye");busy=true;$("go").disabled=true;
- try{const r=await api(),d=r.d;pub=r.push;d.seen=Date.now();$("codeS").hidden=true;draw(d);tick();store.set("goldbot-data",JSON.stringify(d));setup()}
- catch(e){if(e.status==401){last=null;ask("Yeh code sahi nahi")}else{if(!last)$("h").textContent="Data nahi aa saka";$("sub").textContent=(last?"Purana data dikh raha hai. ":"")+"Internet dekho, phir Naya data lao dabao."}}
- busy=false;$("go").disabled=false}
-$("go").addEventListener("click",load);
-$("codeF").addEventListener("submit",e=>{e.preventDefault();const k=clean($("code").value);if(!k)return ask("Yeh code sahi nahi");key=k;store.set("goldbot-code",k);$("h").textContent="Data aa raha hai";load()});
-// Phone alert aur app install
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,can="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
-let sw=null,prompt0=null,note="";
-const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-const sub=async()=>sw&&can?sw.pushManager.getSubscription():null;
-async function setup(){const x=await sub().catch(()=>null),on=!!x&&Notification.permission=="granted"&&store.get("goldbot-alert")=="on",no=can&&Notification.permission=="denied",ip=ios&&!app;
- $("alS").hidden=!on;$("on").hidden=on||no||!can||!sw;$("inst").hidden=!prompt0||app;$("cc").hidden=!ip;$("setS").hidden=on&&!prompt0&&!ip;
- $("setH").textContent=on?"GoldBot ko phone par lagao":"Trade lagte hi phone par alert";
- $("setP").textContent=note||(ip?"iPhone par: pehle Code copy karo dabao. Phir Safari ke Share button se Add to Home Screen karo, wahan se GoldBot kholo, code paste karo aur Alert on karo.":no?"Is app ki notifications band hain. Phone ki settings mein is site ki Notifications ko Allow karo, phir app dobara kholo.":!can?"Yeh browser alert nahi de sakta. Yehi link Chrome mein kholo.":on?"Home screen par apna icon aa jayega, bilkul alag app ki tarah.":"Alert on karo dabao, phir Allow. Ek test message foran aayega.")}
-$("on").addEventListener("click",async()=>{const b=$("on");b.disabled=true;note="";
- try{if(await Notification.requestPermission()!="granted"){note=Notification.permission=="denied"?"":"Allow nahi hua. Dobara dabao aur Allow karo."}
-  else{let x=await sub();if(x&&pub&&x.options.applicationServerKey){const a=new Uint8Array(x.options.applicationServerKey),p=b64(pub);if(a.length!=p.length||a.some((v,i)=>v!=p[i])){await x.unsubscribe();x=null}}
-   x=x||await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(pub)});await api({do:"on",sub:x.toJSON()});store.set("goldbot-alert","on")}}
- catch(e){note=e.status==409?"10 phone pehle se jude hain.":"Alert on nahi ho saka. Internet dekh kar dobara dabao."}
- b.disabled=false;setup()});
-$("test").addEventListener("click",async()=>{const b=$("test");b.disabled=true;
- try{const x=await sub(),r=await api({do:"test",sub:x.toJSON()});$("alP").textContent=r.ok?"Test bhej diya. Message abhi aana chahiye.":r.later?"Test thori der mein aayega.":"Yeh phone ab juda hua nahi. App dobara khol kar alert on karo.";if(r.gone)store.set("goldbot-alert","off")}
- catch(e){if(e.status==404){store.set("goldbot-alert","off");setup()}else $("alP").textContent="Test nahi gaya. Internet dekh kar dobara dabao."}
- b.disabled=false});
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt0=e;if(last)setup()});
-addEventListener("appinstalled",()=>{prompt0=null;setup()});
-$("inst").addEventListener("click",async()=>{const p=prompt0;if(!p)return;prompt0=null;p.prompt();await p.userChoice.catch(()=>{});setup()});
-$("cc").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(key);$("cc").textContent="Copy ho gaya"}catch{$("cc").textContent="Copy nahi hua"}});
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{sw=r;if(last)setup()}).catch(()=>{});
-if(key){try{const c=JSON.parse(store.get("goldbot-data"));if(c){draw(c);tick()}}catch{}}
-load();
-setInterval(()=>{if(key&&document.visibilityState=="visible")load()},3e4);
-document.addEventListener("visibilitychange",()=>{if(key&&document.visibilityState=="visible")load()});
-}
-</script></body></html>
+<main id="vD" class="wrap" hidden><div class="g">
+<section class="sec" id="alS"><h2>Phone alert</h2><p class="m" id="alP" style="margin-top:6px"></p><button class="btn q" id="test" style="margin-top:12px">Test alert bhejo</button></section>
+<section class="sec"><h2>Bot ki harkatein</h2><p class="m" id="seen" style="margin-top:6px"></p><div class="list" id="log"></div></section>
+<section class="sec"><h2>Claude ka note</h2><div class="list" id="notes"></div></section>
+<section class="sec"><h2>Roz ka andaza: <span id="ap"></span> sahi</h2><p class="m" id="at" style="margin-top:6px"></p><div class="strip" id="strip" role="img"></div></section>
+<section class="sec"><h2>Aane wali bari news</h2><div class="list" id="news"></div></section>
+<section class="sec"><h2>Gold ki khabrein</h2><div class="list" id="heads"></div></section>
+<section class="sec" id="btS"><h2 id="btH"></h2><p class="m" id="btP" style="margin:6px 0 12px"></p><div id="bt"></div></section>
+<section class="sec"><h2>Ghaltiyan, 7 din</h2><div class="list" id="errs"></div></section>
+</div></main>
+<nav id="nav" hidden><button id="nT" aria-current="page"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 15v4M17 5v4M17 17v4M4.500 6h5v9h-5zM14.500 9h5v8h-5z"/></svg>Trades</button><button id="nD"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Details</button></nav>
+<script src="chart.js"></script><script src="app.js"></script>
+</body></html>
