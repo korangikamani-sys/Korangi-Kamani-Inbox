@@ -1,6 +1,6 @@
 // GoldBot: phone alert, aur net na ho to app phir bhi khule
 importScripts("banner.js");
-const V = "goldbot-5", SHELL = ["./", "app.js"], FIXED = ["banner.js", "bar.js", "chart.js", "outfit.woff2", "bar.webp", "manifest.webmanifest", "icon-192.png", "badge.png"];
+const V = "goldbot-8", SHELL = ["./", "app.js"], FIXED = ["banner.js", "chart.js", "outfit.woff2", "bull.webp", "bear.webp", "note.webp", "manifest.webmanifest", "icon-192.png", "badge.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll([...SHELL, ...FIXED].map((u) => new Request(u, { cache: "reload" }))))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("goldbot-") && x !== V).map((x) => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener("fetch", (e) => {
@@ -19,7 +19,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
     const o = { body: d.body || "Nayi khabar hai, app kholo.", icon: "icon-192.png", badge: "badge.png", tag: "goldbot-" + (d.id || "x"), timestamp: d.at || Date.now(), vibrate: d.kind === "loss" || d.kind === "halt" ? [400, 150, 400] : [120, 80, 120, 80, 240] };
     try {
-      const make = (async () => { await goldbotFont(); return Promise.all([toUrl(goldbotIcon(d.kind)), toUrl(goldbotBanner(d))]); })();
+      const make = (async () => { const [me] = await Promise.all([goldbotMe(d.kind), goldbotFont()]); return Promise.all([toUrl(goldbotIcon(d.kind)), toUrl(goldbotBanner(d, me), "image/jpeg")]); })();
       const r = await Promise.race([make, new Promise((x) => setTimeout(x, 4000))]); if (r) [o.icon, o.image] = r;
     } catch { /* sada notification bhi chalegi */ }
     await registration.showNotification(d.title || "GoldBot", o);

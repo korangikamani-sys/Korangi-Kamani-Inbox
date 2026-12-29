@@ -44,37 +44,48 @@ function roll(e, x, fix) {
 }
 
 /* ---------- Home ---------- */
+// Market kyun band hai: price nahi mil rahi, roz ka waqfa, chhutti ya hafta
+const NY = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" });
+function why() {
+  const s = data().status; if (isOpen()) return ""; if ((quote ? quote.shut : s.shut) === false) return "price";
+  const p = Object.fromEntries(NY.formatToParts(Date.now()).map((x) => [x.type, x.value])), h = +p.hour, d = p.weekday; return h === 17 && !["Fri", "Sat", "Sun"].includes(d) ? "waqfa" : "band";
+}
+const WHY = { price: ["Price nahi mil rahi", "Gold ki price dene wali jagah jawab nahi de rahi. Bot khud har 30 second mein dobara dekhta hai."], waqfa: ["Market ka waqfa hai", "Gold ki market roz raat ek ghante ke liye rukti hai. Khulte hi bot khud chal parega."], band: ["Market band hai", "Gold ki market Peer se Juma khulti hai. Khulte hi bot khud chal parega."] };
 let R = {};
 const ARROW = "M6 18L18 6M9 6h9v9", dirIcon = (t) => { const s = sv("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); s.append(sv("path", { d: ARROW })); return el("span", "dir " + (t.side === "BUY" ? "b" : "s"), s); };
 const pill = (v) => el("span", "pill " + tone(v), sg(v, 0));
 function home() {
   const d = data(), s = d.status, t = s.trade;
-  put("pos", [t && [t.time, t.stop], s.top, s.bottom, s.halted, isOpen(), s.cur && s.cur[0]], (box) => {
+  put("pos", [t && [t.time, t.stop], s.top, s.bottom, s.halted, why(), s.cur && s.cur[0]], (box) => {
     R = {};
     if (t) {
       R.pnl = el("div", "pnl"); R.pct = el("span", "pill"); R.now = el("b"); const cell = (k, v) => el("div", "", el("span", "", k), typeof v === "string" ? el("b", "", v) : v);
       return box.replaceChildren(el("div", "hh", el("h2", "", side(t) + " gold khuli hai"), R.pct), R.pnl, el("div", "duo", cell("Amount", usd(t.lots * OZ * t.entry, 0)), cell("Lagaye", usd(t.risk, 0)), cell("Trade lagi", usd(t.entry)), cell("Gold abhi", R.now), cell("Stop loss", usd(t.stop)), cell("Kab lagi", kday(srv(t.time)) + ", " + ktime(srv(t.time)).replace(":00", ""))));
     }
-    if (s.halted || !isOpen() || !s.cur) return box.replaceChildren(el("h2", "", s.halted ? "Bot ruka hua hai" : "Market band hai"), el("p", "say", s.halted ? "Demo balance 12% gir gaya tha, is liye nayi trades band hain." : "Gold ki market Peer se Juma khulti hai. Khulte hi bot khud chal parega."));
+    if (s.halted || !isOpen() || !s.cur) return box.replaceChildren(el("h2", "", s.halted ? "Bot ruka hua hai" : WHY[why() || "band"][0]), el("p", "say", s.halted ? "Demo balance 12% gir gaya tha, is liye nayi trades band hain." : WHY[why() || "band"][1]));
     R.end = utc(s.cur[0]) * 1000 + 144e5; R.cd = el("div"); R.arc = sv("circle", { cx: 33, cy: 33, r: 28, stroke: "#c1ff3d", "stroke-linecap": "round", pathLength: 1, "stroke-dasharray": "1 1" }); const g = sv("svg", { viewBox: "0 0 66 66", "aria-hidden": "true" }); g.append(sv("circle", { cx: 33, cy: 33, r: 28, stroke: "#292b25" }), R.arc);
     R.sd = el("span"); R.bd = el("span"); R.sb = el("div", "", el("span", "", "Sell lagegi"), el("b", "", usd(s.bottom)), R.sd); R.bb = el("div", "", el("span", "", "Buy lagegi"), el("b", "", usd(s.top)), R.bd);
-    box.replaceChildren(el("div", "hh", el("h2", "", "Agla faisla"), el("span", "m", ktime(R.end) + " par")), el("div", "cdn", R.cd, g), el("div", "duo", R.sb, R.bb));
+    box.replaceChildren(el("div", "hh", R.hd = el("h2", "", "Agla faisla"), el("span", "m", ktime(R.end) + " par")), el("div", "cdn", R.cd, g), el("div", "duo", R.sb, R.bb));
   });
   list(); tickHome(); clock();
+}
+function stat() { // upar wali line: har safhe par
+  if (off || !real) return; const d = data(), px = pxNow(null);
+  const wait = !sample && !real.fresh, dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, o = isOpen();
+  $("live").className = "live " + (dead ? "bad" : o && !wait ? "on" : ""); text("liveT", wait ? "Aa raha hai" : dead ? "Bot khamosh hai" : o ? "Live, gold " + usd(px) : why() === "price" ? "Price nahi mil rahi" : "Market band");
 }
 function tickHome() {
   const d = data(), s = d.status, t = s.trade, p = pnl(t), eq = s.balance + p, day = s.today + (t ? p - t.profit : 0), px = pxNow(null); if (px == null) return;
   roll($("bal"), usd(eq)); text("day", sg(day)); const T = +d.totals.profit + p; text("tot", sg(T) + (T ? " (" + num(100 * T / s.start, 1) + "%)" : ""));
-  const w = tola(eq, px); text("tola", w + " tola sone ke barabar"); if (bar) bar.text(w + " TOLA", "GOLDBOT DEMO");
+  const w = tola(eq, px); text("tola", w + " tola sone ke barabar"); const h = $("hero").classList; h.toggle("up", !!t && p > 0); h.toggle("dn", !!t && p < 0); boss(!!t && p < 0);
   const all = book(1e9), L = all.reduce((q, x) => q + x.risk, 0), B = all.reduce((q, x) => q + x.got, 0);
   roll($("lA"), usd(L, 0)); roll($("lB"), sg(B, 0)); $("lZ").className = tone(B); text("lAn", all.length ? all.length + (all.length === 1 ? " trade" : " trades") : "abhi koi trade nahi"); text("lBn", all.length ? per100(L, B) : "trade ke baad");
   if (t && R.pnl) { roll(R.pnl, sg(p)); R.pnl.className = "pnl " + tone(p); text(R.pct, (p < 0 ? "-" : "+") + num(100 * Math.abs(p) / t.risk, 0) + "%"); R.pct.className = "pill " + tone(p); text(R.now, usd(pxNow(t))); }
   if (R.sd) { const a = px - s.bottom, b = s.top - px; text(R.sd, a > 0 ? "$" + num(a) + " door" : "hadd paar"); text(R.bd, b > 0 ? "$" + num(b) + " door" : "hadd paar"); R.sb.className = a <= b ? "hot" : ""; R.bb.className = b < a ? "hot" : ""; }
-  const wait = !sample && !real.fresh, dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, o = isOpen();
-  if (!off) { $("live").className = "live " + (dead ? "bad" : o && !wait ? "on" : ""); text("liveT", wait ? "Aa raha hai" : dead ? "Bot khamosh hai" : o ? "Live, gold " + usd(px) : "Market band"); }
+  stat();
   if (at === 0) candle ? tickCandle() : line();
 }
-function clock() { if (R.end) { const l = Math.max(0, Math.round((R.end - Date.now()) / 1000)), z = (n) => String(n).padStart(2, "0"); roll(R.cd, z(Math.floor(l / 3600)) + ":" + z(Math.floor(l / 60) % 60) + ":" + z(l % 60), true); R.arc.setAttribute("stroke-dashoffset", Math.min(1, l / 14400)); if (l === 0 && !R.asked) { R.asked = 1; setTimeout(load, 6000); } } if (at === 3) seen(); }
+function clock() { if (R.end) { const l = Math.max(0, Math.round((R.end - Date.now()) / 1000)), z = (n) => String(n).padStart(2, "0"); roll(R.cd, z(Math.floor(l / 3600)) + ":" + z(Math.floor(l / 60) % 60) + ":" + z(l % 60), true); R.arc.setAttribute("stroke-dashoffset", Math.min(1, l / 14400)); text(R.hd, l ? "Agla faisla" : "Faisla ho raha hai"); if (l === 0 && !R.asked) { R.asked = 1; setTimeout(load, 6000); } } if (at === 3) seen(); }
 const per100 = (l, b) => l ? "har $100 par " + (b < 0 ? "-" : "+") + "$" + num(100 * Math.abs(b) / l, 0) : "";
 
 /* ---------- Gold ka chart ---------- */
@@ -194,7 +205,7 @@ function joy(h, v, p) {
     for (const o of coins) { o.v += .09 * dt; o.y += o.v * dt; o.x += o.s * dt; o.a += o.w * dt; if (o.y < H + 60) left++; else continue; const k = Math.cos(o.a), rx = Math.max(2, Math.abs(k) * o.r); x.fillStyle = "#8a5a08"; x.beginPath(); x.ellipse(o.x + 3 * Math.sign(k), o.y + 2, rx, o.r, 0, 0, 7); x.fill(); x.fillStyle = k > 0 ? "#ffcf4a" : "#e9ae26"; x.beginPath(); x.ellipse(o.x, o.y, rx, o.r, 0, 0, 7); x.fill(); x.strokeStyle = "#fff0b0"; x.lineWidth = 2.5; x.beginPath(); x.ellipse(o.x, o.y, rx * .72, o.r * .72, 0, 0, 7); x.stroke(); }
     if (left) joyRaf = requestAnimationFrame(f); else x.clearRect(0, 0, W, H); })(last);
 }
-const unjoy = () => { $("joy").hidden = true; clearTimeout(joyT); cancelAnimationFrame(joyRaf); if (bar && at === 0) bar.spin(); };
+const unjoy = () => { $("joy").hidden = true; clearTimeout(joyT); cancelAnimationFrame(joyRaf); if (at === 0) money(16); };
 $("joy").addEventListener("click", unjoy);
 function cheer() { // sirf nayi khushi par, ek dafa
   const t = real.status.trade, l = real.trades[0], id = l ? l.entry_time : "-", was = store.get("goldbot-last"); store.set("goldbot-last", id);
@@ -205,23 +216,32 @@ function cheer() { // sirf nayi khushi par, ek dafa
 
 /* ---------- Safhe ---------- */
 const pages = $("pages"), NB = [...document.querySelectorAll("nav button[data-v]")];
-function show(enter) { if (!real) return; if (at === 0) { home(); if (candle) drawChart(); } else if (at === 1) kamai(enter); else if (at === 2) list(); else bot(); if (bar) at === 0 && !document.hidden && $("vT").scrollTop < 220 ? bar.go() : bar.stop(); }
+function show(enter) { if (!real) return; stat(); if (at === 0) { home(); if (candle) drawChart(); } else if (at === 1) kamai(enter); else if (at === 2) list(); else bot(); hero(); }
 function mark(i) { if (i === at) return; at = i; pick = null; for (const b of NB) +b.dataset.v === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); show(true); }
 pages.addEventListener("scroll", () => mark(Math.max(0, Math.min(3, Math.round(pages.scrollLeft / pages.clientWidth)))), { passive: true });
 const go = (i) => { buzz(8); const same = i === at; if (same) return pages.children[i].scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); pages.children[i].scrollTop = 0; pages.scrollTo({ left: i * pages.clientWidth, behavior: calm || Math.abs(i - at) > 1 ? "auto" : "smooth" }); mark(i); };
 for (const b of NB) b.addEventListener("click", () => go(+b.dataset.v));
 $("lb").addEventListener("click", () => go(1));
 let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; pages.scrollLeft = at * pages.clientWidth; } if (real && at === 0 && !candle) line(); });
-$("vT").addEventListener("scroll", () => { if (bar && at === 0) $("vT").scrollTop < 220 ? bar.go() : bar.stop(); }, { passive: true });
+$("vT").addEventListener("scroll", () => hero(), { passive: true });
 const tabs = (id, f) => { for (const b of $(id).children) b.addEventListener("click", () => { buzz(6); for (const x of $(id).children) x.setAttribute("aria-pressed", String(x === b)); f(b.dataset); }); };
 tabs("per", (x) => { span = +x.n; candle && chart ? zoom() : line(); }); tabs("seg", (x) => { days = +x.d; pick = null; kamai(true); }); tabs("flt", (x) => { filt = x.f; list(); }); tabs("sec", (x) => { for (const i of ["b1", "b2", "b3"]) $(i).hidden = i !== x.s; $("vD").scrollTop = 0; });
 $("cd").addEventListener("click", async () => { buzz(8); candle = !candle; $("cd").setAttribute("aria-pressed", String(candle)); $("cd").classList.toggle("on", candle); $("ln").style.display = candle ? "none" : ""; $("ch").hidden = !candle; try { if (candle) await drawChart(); else line(); } catch { toast("Candles nahi khul sakin, net dekho"); $("cd").click(); } });
 // Neeche kheench kar taza karo
 { let y0 = null, pull = 0; const P = $("ptr"); for (const pg of document.querySelectorAll(".page")) { pg.addEventListener("touchstart", (e) => { y0 = pg.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest("canvas,#plot") ? e.touches[0].clientY : null; pull = 0; }, { passive: true }); pg.addEventListener("touchmove", (e) => { if (y0 == null) return; pull = Math.max(0, Math.min(64, (e.touches[0].clientY - y0 - 12) * .4)); P.className = ""; P.style.height = pull + "px"; P.textContent = pull > 46 ? "Chhor do" : pull > 8 ? "Neeche kheencho" : ""; }, { passive: true }); const e = () => { if (y0 == null) return; y0 = null; P.className = "back"; P.style.height = "0"; if (pull > 46) refresh(); pull = 0; }; pg.addEventListener("touchend", e); pg.addEventListener("touchcancel", e); } }
 
-/* ---------- Sone ki eent ---------- */
-let bar = null;
-async function gold() { try { await Promise.all([script("bar.js"), document.fonts.load("800 60px Outfit").catch(() => {})]); bar = GoldBar.mount($("gold"), { onReady: () => $("hero").classList.add("on") }); $("gold").addEventListener("tapbar", () => buzz([10, 40, 20])); if (real) { tickHome(); show(); } else bar.stop(); } catch (e) { bar = null; console.warn("3D nahi chala, tasveer dikhegi", e && e.message); } }
+/* ---------- Upar wala cartoon: note girte hain, tap par urte hain ---------- */
+let still = null; const hero = () => { const x = at !== 0 || document.hidden || $("vT").scrollTop > 300; if (x !== still) { still = x; $("hero").classList.toggle("off", x); } };
+if (!calm) for (const [id, w, n] of [["rk", 7.5, 7], ["rf", 5.2, 5]]) for (let i = 0; i < n; i++) { const b = el("b"), t = w * (.85 + (i * 37 % 10) / 28); b.style.cssText = `left:${(id === "rk" ? [6, 82, 46, 24, 68, 92, 35] : [-5, 86, 5, 78, -1])[i]}%;--a:${(i * 67) % 120 - 60}deg;--x:${(i % 2 ? -1 : 1) * (12 + i * 7)}px;animation-duration:${t.toFixed(2)}s;animation-delay:-${(t * (i * .37 + .15) % t).toFixed(2)}s`; $(id).append(b); }
+function money(n) { // haath se note urte hain
+  if (calm || !$("rf").animate) return;
+  for (let i = 0; i < n; i++) {
+    const u = el("u"), x = (Math.random() - .58) * 330, y = -60 - Math.random() * 130, a = Math.random() * 360; $("rf").append(u);
+    u.animate([{ transform: `translate3d(0,0,0) rotateZ(${a - 60}deg) scale(.5)`, easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: `translate3d(${x * .7}px,${y}px,0) rotateZ(${a}deg) rotateX(${200 + Math.random() * 200}deg)`, offset: .36, easing: "cubic-bezier(.5,0,.9,.6)" }, { transform: `translate3d(${x * 1.25}px,330px,0) rotateZ(${a + 120}deg) rotateX(${700 + Math.random() * 300}deg)` }], { duration: 1300 + Math.random() * 700, delay: Math.random() * 130, fill: "backwards" }).onfinish = () => u.remove();
+  }
+}
+let sad = false; const boss = (x) => { if (x === sad) return; sad = x; $("mi").src = x ? "bear.webp" : "bull.webp"; $("mi").alt = x ? "Naraz bear, haath mein ek note" : "Boss bull, haath mein note"; if (!calm && $("me").animate) $("mi").animate([{ transform: "translateY(60%) scale(.9)" }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.3,1.5,.5,1)" }); }; // nuqsan mein bear, warna bull
+$("me").addEventListener("click", () => { buzz([10, 40, 20]); if ($("rf").childElementCount < 45) money(sad ? 1 : 12); if (!calm && $("me").firstChild.animate) $("me").firstChild.animate([{ transform: "scale(1)" }, { transform: "scale(1.07) rotate(-2deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); });
 
 /* Namoona: saaf likha hota hai ke asli nahi, aur kahin save nahi hota */
 function showSample() {
@@ -252,7 +272,7 @@ async function load() {
   catch (e) { if (e && e.status === 401) { real = sample = null; store.set("goldbot-code", ""); ask("Yeh code sahi nahi"); } else { console.warn(e && (e.message || e.status)); offline(); } }
   busy = false; return ok;
 }
-async function live() { if (!real || !key || document.hidden) return; try { quote = await api(null, "?q=price"); if (off) { off = false; } if (at === 0) tickHome(); else { if (data().status.trade) at === 1 ? kamai() : at === 2 && list(); if (isOpen()) text("liveT", "Live, gold " + usd(pxNow(null))); } if (!sample && real.status.trade) cheer(); } catch { /* agli dafa */ } }
+async function live() { if (!real || !key || document.hidden) return; try { quote = await api(null, "?q=price"); if (off) { off = false; } if (at === 0) tickHome(); else { if (data().status.trade) at === 1 ? kamai() : at === 2 && list(); stat(); } if (!sample && real.status.trade) cheer(); } catch { /* agli dafa */ } }
 async function refresh() { const g = $("go"); if (g.classList.contains("spin")) return; buzz(10); g.classList.add("spin"); const [ok] = await Promise.all([load(), live(), new Promise((r) => setTimeout(r, 600))]); g.classList.remove("spin"); toast(ok ? "Naya data aa gaya" : "Data nahi aaya, net dekho"); }
 $("go").addEventListener("click", refresh);
 $("codeF").addEventListener("submit", (e) => { e.preventDefault(); const k = clean($("code").value); if (!k) return ask("Yeh code sahi nahi"); key = k; store.set("goldbot-code", k); load().then(live); });
@@ -295,7 +315,7 @@ $("cc").addEventListener("click", async () => { try { await navigator.clipboard.
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then((r) => { sw = r; if (real) setup(); }).catch(() => {});
 
 if (key) try { const c = JSON.parse(store.get("goldbot-data")); if (c && c.status && c.log && c.bars && c.bars.length) { real = c; open(); show(); } } catch { real = null; }
-document.fonts.load("600 20px Outfit").then(widths, widths); load().then(live); (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(gold);
+document.fonts.load("600 20px Outfit").then(widths, widths); load().then(live);
 setInterval(() => { if (!document.hidden) load(); }, 30000); setInterval(live, 5000); setInterval(() => { if (real && !document.hidden) clock(); }, 1000);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (bar) bar.stop(); } else { load().then(live); show(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) hero(); else { load().then(live); show(); } });
 }
