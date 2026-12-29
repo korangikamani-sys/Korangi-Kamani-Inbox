@@ -31,8 +31,8 @@ let view = "vT", days = 1e9, span = 60, candle = false;
 function drawTop() {
   const d = data(), s = d.status, t = s.trade, p = pnl(t), eq = s.balance + p, day = s.today + (t ? p - t.profit : 0);
   $("bal").textContent = usd(eq); move("day", day, eq - day, "Aaj"); move("tot", +d.totals.profit + p, s.start, "Shuru se");
-  const dead = !sample && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, open = quote ? quote.open : s.open;
-  $("live").className = "live " + (dead ? "bad" : open ? "on" : ""); $("liveT").textContent = dead ? "Bot khamosh" : open ? "Live" : "Market band";
+  const wait = !sample && !real.fresh, dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, open = quote ? quote.open : s.open;
+  $("live").className = "live " + (dead ? "bad" : open && !wait ? "on" : ""); $("liveT").textContent = wait ? "Aa raha hai" : dead ? "Bot khamosh" : open ? "Live" : "Market band";
   const all = book(1e9), B = all.reduce((q, x) => q + x.got, 0); $("lA").textContent = usd(all.reduce((q, x) => q + x.risk, 0), 0); $("lB").textContent = sg(B, 0); $("lB").style.color = B > 0 ? "var(--up)" : B < 0 ? "var(--dn)" : "#fff";
   drawPos(t, p); if (view === "vT") candle ? tickCandle() : drawLine(); if (view === "vK") drawKamai();
 }
@@ -165,7 +165,7 @@ async function api(body, q = "") {
 const offline = () => { $("live").className = "live bad"; $("liveT").textContent = real ? "Net nahi, purana data" : "Net nahi"; };
 async function load() {
   if (busy) return; if (!key) return ask("Apna code daalo"); busy = true;
-  try { const r = await api(); pub = r.push; r.d.seen = Date.now(); real = r.d; if (sample) { sample.now = real.now; } draw(); store.set("goldbot-data", JSON.stringify(real)); setup(); }
+  try { const r = await api(); pub = r.push; r.d.seen = Date.now(); store.set("goldbot-data", JSON.stringify(r.d)); r.d.fresh = true; real = r.d; draw(); setup(); }
   catch (e) { if (e && e.status === 401) { real = null; ask("Yeh code sahi nahi"); } else { console.error(e); offline(); } }
   busy = false;
 }
