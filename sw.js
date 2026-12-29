@@ -1,15 +1,17 @@
 // GoldBot: phone alert, aur net na ho to app phir bhi khule
 importScripts("banner.js");
-const V = "goldbot-4", FILES = ["./", "app.js", "banner.js", "chart.js", "archivo.woff2", "manifest.webmanifest", "icon-192.png"];
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(FILES))); });
+const V = "goldbot-5", SHELL = ["./", "app.js"], FIXED = ["banner.js", "bar.js", "chart.js", "outfit.woff2", "bar.webp", "manifest.webmanifest", "icon-192.png", "badge.png"];
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll([...SHELL, ...FIXED].map((u) => new Request(u, { cache: "reload" }))))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("goldbot-") && x !== V).map((x) => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || !u.href.startsWith(registration.scope)) return;
-  e.respondWith(fetch(e.request).then((r) => {
-    if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(V).then((x) => x.put(u.pathname.endsWith("/") ? "./" : u.pathname, c))); }
-    return r;
-  }).catch(async () => (await caches.match(u.pathname)) || (e.request.mode === "navigate" && await caches.match("./")) || Response.error()));
+  const u = new URL(e.request.url); if (e.request.method !== "GET" || !u.href.startsWith(registration.scope)) return;
+  const name = u.pathname.slice(new URL(registration.scope).pathname.length), key = name === "" || name === "index.html" ? "./" : name;
+  if (FIXED.includes(key)) return e.respondWith(caches.open(V).then(async (c) => (await c.match(key)) || fetch(e.request))); // bhari files phone mein hi rehti hain
+  e.respondWith((async () => { // page aur code: taza mile to taza, net sust ho to 3 second mein purana
+    const c = await caches.open(V), net = fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok && SHELL.includes(key)) e.waitUntil(c.put(key, r.clone())); return r; }), old = await c.match(key);
+    if (!old) return net;
+    return Promise.race([net.catch(() => old), new Promise((r) => setTimeout(() => r(old), 3000))]);
+  })());
 });
 self.addEventListener("push", (e) => {
   let d = {};
