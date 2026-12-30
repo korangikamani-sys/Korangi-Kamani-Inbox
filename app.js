@@ -316,18 +316,12 @@ function showSample() {
 }
 $("demoX").addEventListener("click", () => { sample = null; pick = null; $("demo").hidden = true; const k = home0; home0 = ""; if (k && k !== asset) market(k, true); else show(true); });
 
-/* ---------- Shuru ki screen: Bull aur Bear ---------- */
-const SP = $("sp"); let born = performance.now(); if (self.spStart) self.spStart.then((t) => { born = t || born; }); let gone = false;
-const curtain = (now) => { if (gone) return; gone = true; setTimeout(() => { clearInterval(sayT); SP.classList.add("bye"); setTimeout(() => SP.remove(), calm ? 0 : 650); }, now || calm ? 0 : Math.max(0, 3600 - (performance.now() - born))); };
-const SAY = en ? ["Opening the market", "Bull against bear", "Reading the candles", "Getting live prices"] : ["Market khol raha hoon", "Bull aur bear aamne saamne", "Candles parh raha hoon", "Live price aa rahi hai"]; $("spT").textContent = SAY[0]; let sayN = 0; const sayT = setInterval(() => { $("spT").textContent = SAY[++sayN % SAY.length]; }, 1100);
-SP.addEventListener("click", () => curtain(true)); setTimeout(curtain, 9000);
-
 /* ---------- Data ---------- */
 const clean = (x) => (String(x).match(/(?:#k=|^\s*)([\w-]{16,64})\s*$/) || [])[1] || "";
 let key = clean(location.hash), off = false, last = store.get("goldbot-code") || ""; // link wala code pehle chal kar dekho, phir hi save: ghalat link purana sahi code na mitaye
 if (key) history.replaceState(null, "", location.pathname); else key = last;
 try { localStorage.removeItem("kk-inbox-key"); } catch { /* isi jagah ki purani app ki chabi, ab kaam ki nahi */ }
-const ask = (x) => { curtain(); delete $("codeH").dataset.e; text("codeH", x); $("codeS").hidden = false; $("waitS").hidden = pages.hidden = AST.hidden = $("nav").hidden = $("demo").hidden = $("bell").hidden = true; $("live").className = "live"; text("liveT", L("Sab nakli paisa hai", "Demo money only")); };
+const ask = (x) => { delete $("codeH").dataset.e; text("codeH", x); $("codeS").hidden = false; $("waitS").hidden = pages.hidden = AST.hidden = $("nav").hidden = $("demo").hidden = $("bell").hidden = true; $("live").className = "live"; text("liveT", L("Sab nakli paisa hai", "Demo money only")); };
 const open = () => { if (!pages.hidden) return; $("codeS").hidden = $("waitS").hidden = true; pages.hidden = $("nav").hidden = $("bell").hidden = false; };
 async function api(body, q = "") {
   const r = await fetch(API + q, { method: body ? "POST" : "GET", headers: { "x-goldbot-view": key, ...(body ? { "content-type": "application/json" } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(20000) });
@@ -335,13 +329,13 @@ async function api(body, q = "") {
   return r.json();
 }
 const tidy = (d) => { for (const k in d.coins || {}) { const c = d.coins[k]; if (!c || !c.status || c.status.price == null) delete d.coins[k]; else { c.bars = c.bars || []; c.trades = c.trades || []; c.totals = c.totals || { profit: 0 }; } } return d; };
-const offline = () => { off = true; curtain(); $("live").className = "live bad"; text("liveT", real ? L("Net nahi, purana data", "Offline, old data") : L("Net nahi", "Offline")); if (!real && key) { $("codeS").hidden = true; $("waitS").hidden = false; text("waitH", L("Data nahi aaya", "No data")); text("waitP", L("Internet dekho, phir dobara koshish karo.", "Check your internet, then try again.")); $("again").hidden = false; } };
+const offline = () => { off = true; $("live").className = "live bad"; text("liveT", real ? L("Net nahi, purana data", "Offline, old data") : L("Net nahi", "Offline")); if (!real && key) { $("codeS").hidden = true; $("waitS").hidden = false; text("waitH", L("Data nahi aaya", "No data")); text("waitP", L("Internet dekho, phir dobara koshish karo.", "Check your internet, then try again.")); $("again").hidden = false; } };
 const waitOn = () => { $("codeS").hidden = $("bell").hidden = true; $("waitS").hidden = false; text("waitH", L("Aa raha hai", "Loading")); text("waitP", L("Bot se taza hisaab aa raha hai.", "Getting the latest from the bot.")); $("again").hidden = true; };
 $("again").addEventListener("click", () => { buzz(10); waitOn(); load().then(live); });
 const load = () => busy || (busy = load1().finally(() => { busy = null; }));
 async function load1() {
   if (!key) { ask(L("Apna code daalo", "Enter your code")); return false; } let ok = false; const k = key;
-  try { const r = await api(); if (!r.d || !r.d.status) throw new Error("khali data"); pub = r.push; r.d.seen = Date.now(); store.set("goldbot-data", JSON.stringify(r.d)); r.d.fresh = true; real = tidy(r.d); if (k !== last) store.set("goldbot-code", last = k); if (quote && (Date.now() - quote.seen > 6e4 || quote.of !== who())) quote = null; off = false; if (sample) sample = { ...sample, bars: real.bars }; open(); show(); curtain(); if (!sample) cheer(); setup(); ok = true; }
+  try { const r = await api(); if (!r.d || !r.d.status) throw new Error("khali data"); pub = r.push; r.d.seen = Date.now(); store.set("goldbot-data", JSON.stringify(r.d)); r.d.fresh = true; real = tidy(r.d); if (k !== last) store.set("goldbot-code", last = k); if (quote && (Date.now() - quote.seen > 6e4 || quote.of !== who())) quote = null; off = false; if (sample) sample = { ...sample, bars: real.bars }; open(); show(); if (!sample) cheer(); setup(); ok = true; }
   catch (e) { if (e && e.status === 401 && k !== key) return load1(); if (e && e.status === 401 && last && k !== last) { key = last; return load1(); } if (e && e.status === 401) { real = sample = null; last = ""; store.set("goldbot-code", ""); store.set("goldbot-data", ""); ask(L("Yeh code sahi nahi", "That code is not right")); } else { console.warn(e && (e.message || e.status)); offline(); } }
   return ok;
 }
@@ -401,7 +395,7 @@ $("cc").addEventListener("click", async () => { try { await navigator.clipboard.
 let stale = false; if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { stale = true; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then((r) => { sw = r; if (real) setup(); }).catch(() => {});
 
-if (key) try { const c = JSON.parse(store.get("goldbot-data")); if (c && c.status && c.log && c.bars && c.bars.length) { real = tidy(c); open(); show(); curtain(); } } catch { real = null; }
+if (key) try { const c = JSON.parse(store.get("goldbot-data")); if (c && c.status && c.log && c.bars && c.bars.length) { real = tidy(c); open(); show(); } } catch { real = null; }
 if (key && !real) waitOn();
 document.fonts.load("600 20px Outfit").then(widths, widths); load().then(live);
 addEventListener("hashchange", () => location.reload()); addEventListener("online", () => load().then(live)); setInterval(() => { if (!document.hidden) load(); }, 30000); setInterval(beat, 500); setInterval(() => { if (real && !document.hidden) clock(); }, 1000);
