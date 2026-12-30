@@ -75,6 +75,7 @@ nav #go{background:radial-gradient(circle at 34% 24%,#f4ffd6 0%,#c9ff55 34%,#97d
 #ptr{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:12;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--p2g);box-shadow:var(--sh);display:grid;place-items:center;opacity:0;pointer-events:none;overflow:visible;color:var(--lt)}#ptr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#ptr.back{transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}#ptr.spin svg{animation:sp .8s linear infinite}
 /* chart ke zoom button */
 .zm{position:absolute;left:10px;top:4px;z-index:4;display:flex;gap:6px}.zm button{min-width:44px;height:40px;border-radius:99px;background:var(--p2g);box-shadow:var(--sh2);display:grid;place-items:center;font-size:21px;font-weight:600;line-height:1}.zm #zr{font-size:14px;padding:0 14px}
+#lvN{font-size:16px;margin-top:8px}#lvB div{padding:10px 0;border-top:1px solid var(--pan2);display:grid;grid-template-columns:74px 1fr;gap:10px;font-size:15px}#lvB div:first-child{margin-top:12px}#lvB small{color:var(--mut);font-size:14px;line-height:1.35;padding-top:1px}#lvB p{color:var(--mut)}#lvB .up p,#lvB .dn p{color:var(--ink)}
 #thB div{padding:12px 0;border-top:1px solid var(--pan2)}#thB div:first-child{border:0}#thB b{display:block;font-weight:600}#thB p{font-size:15px;color:var(--mut);margin-top:2px}
 .duo .w{grid-column:1/-1}
 /* settings */
@@ -96,6 +97,7 @@ nav #go{background:radial-gradient(circle at 34% 24%,#f4ffd6 0%,#c9ff55 34%,#97d
 <div class="lime"><div class="wrap bal"><h1 id="balH">Demo balance</h1><div id="bal"></div><p class="tola" id="tola"></p><div class="chips"><p><span data-e="Today">Aaj</span><b id="day"></b></p><p><span data-e="Total profit">Kul profit</span><b id="tot"></b></p></div></div></div>
 <div class="sheet"><div class="wrap">
 <div class="pan" id="pos" style="margin-top:0"></div>
+<div class="pan" id="lv" hidden><div class="hh"><h2 data-e="Live updates">Live update</h2><span class="pill" id="lvP"></span></div><p id="lvN" aria-live="off"></p><div id="lvB"></div></div>
 <div class="pan" id="thk" hidden><div class="hh"><h2 data-e="What the bot thinks">Bot kya soch raha hai</h2><span class="pill" id="thP"></span></div><div id="thB" style="margin-top:6px"></div></div>
 <button class="two" id="lb"><span><em data-e="Risked">Lagaye</em><span id="lA"></span><small id="lAn"></small></span><span id="lZ"><em data-e="Made">Banaye</em><span id="lB"></span><small id="lBn"></small></span></button>
 <div class="pan"><div class="hh"><p class="cap" id="cap"></p><button class="ic" id="cd" style="background:var(--pan2)" aria-pressed="false" aria-label="Candles dikhao"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 15v4M17 5v4M17 16v4M4.500 6h5v9h-5zM14.500 9h5v7h-5z"/></svg></button></div>

@@ -99,6 +99,38 @@ function think() {
   const p = $("thP"); text(p, dirUp ? L("Upar", "Up") : L("Neeche", "Down")); p.className = "pill " + (dirUp ? "up" : "dn");
   const B = $("thB"); while (B.childElementCount > rows.length) B.lastChild.remove(); rows.forEach(([a, b], i) => { let e = B.children[i]; if (!e) B.append(e = el("div", "", el("b"), el("p"))); text(e.firstChild, a); text(e.lastChild, b); });
 }
+// Live update: trade ke dauran kya hota gaya. 5 minute ki asli prices se banta hai, har line ka waqt sath
+const past = {}; let pastBusy = false;
+async function loadPast() {
+  const a = mk(), p = past[a]; if (sample || pastBusy || (p && Date.now() - p.at < 60000)) return; pastBusy = true;
+  try { const r = await api(null, "?q=bars&a=" + a + "&s=300"); if (!Array.isArray(r.b)) throw new Error("candles"); past[a] = { at: Date.now(), b: r.b }; } catch { past[a] = { at: Date.now() - 30000, b: p ? p.b : [] }; } finally { pastBusy = false; }
+  if (a === mk()) feed();
+}
+function feed() {
+  const d = data(), s = d.status, t = s.trade; loadPast(); const got = past[mk()], b = got ? got.b.filter((x) => (x[0] + 300) * 1000 <= clk()) : [], hide = sample || !b.length || pxNow(null) == null; $("lv").hidden = hide; if (hide) return;
+  const N = Nm(), rows = [], put1 = (at, c, x) => rows.push([at, c, x]), atEnd = (x) => (x[0] + 300) * 1000, u = (v) => usd(v), old = b[Math.max(0, b.length - 6)], chg = pxNow(null) - old[4], now = $("lvN"), P = $("lvP");
+  const moved = Math.abs(chg) < (s.atr || 0) * .08 ? L("Pichhle 30 minute mein price taqreeban wahin hai.", "Price has barely moved in 30 minutes.") : L(`Pichhle 30 minute mein ${nm()} ${usd(Math.abs(chg))} ${chg > 0 ? "upar" : "neeche"} gaya.`, `${N} went ${chg > 0 ? "up" : "down"} ${usd(Math.abs(chg))} in the last 30 minutes.`);
+  if (t) {
+    const dir = t.side === "BUY" ? 1 : -1, T0 = srv(t.time), sp = dir < 0 ? pxNow({ side: "SELL" }) - pxNow(null) : 0, f = (p) => dir * (p + sp - t.entry) * t.lots * oz(), step = Math.max(t.risk * .055, 5), g = (v) => sg(v, 0);
+    let said = null, peak = 0, peakAt = 0, px0 = t.entry, gave = false, last = T0; if (b[0][0] * 1000 <= T0) said = 0;
+    if (clk() - T0 < 1728e5) put1(T0, "", L(`${side(t)} trade lagi, ${u(t.entry)} par.`, `${side(t)} trade opened at ${u(t.entry)}.`));
+    for (const x of b) {
+      const at = atEnd(x), p = f(x[4]), top = f(dir > 0 ? x[2] : x[3]); if (at <= T0) continue; if (said == null) { said = p; px0 = x[4]; last = at; }
+      if (top >= peak + step) gave = false; if (top > peak) { peak = top; peakAt = at; }
+      let c = null, m; if (!gave && peak >= t.risk * .15 && p <= peak * .5) { gave = true; c = "dn"; m = L(`Profit ${g(peak)} tak gaya tha, ab ${g(p)}. Band nahi kiya kyunke stop ${u(t.stop)} abhi door hai.`, `Profit had reached ${g(peak)}, now ${g(p)}. Not closed because the stop at ${u(t.stop)} is still far.`); }
+      else if (Math.abs(p - said) >= step) { const up = p > said; c = up ? "up" : "dn"; m = L(`${g(said)} se ${g(p)}. ${N} ${u(px0)} se ${u(x[4])} par, trade ${up ? "ke haq mein" : "ke khilaf"}.`, `${g(said)} to ${g(p)}. ${N} from ${u(px0)} to ${u(x[4])}, ${up ? "in favour of" : "against"} the trade.`); }
+      else if (at - last > 72e5) { c = ""; m = L(`2 ghante se khaas nahi hila, ${g(p)}.`, `Little change in 2 hours, ${g(p)}.`); }
+      if (c != null) { put1(at, c, m); said = p; px0 = x[4]; last = at; }
+    }
+    const p = pnl(t); if (p > peak) { peak = p; peakAt = clk(); }
+    text(now, L(`Abhi ${g(p)}. `, `Now ${g(p)}. `) + (peak - p >= step && peakAt ? L(`Sab se zyada ${g(peak)} tha, ${ktime(peakAt)} par. `, `The best was ${g(peak)}, at ${ktime(peakAt)}. `) : "") + moved + (Math.abs(chg) >= (s.atr || 0) * .08 ? (chg > 0) === (dir > 0) ? L(" Ye trade ke haq mein hai.", " That helps the trade.") : L(" Ye trade ke khilaf hai.", " That is against the trade.") : "")); text(P, g(p)); P.className = "pill " + tone(p);
+  } else {
+    let px0 = b[0][4]; const h = (s.atr || 0) * .5; for (const x of b) if (h && Math.abs(x[4] - px0) >= h) { const up = x[4] > px0; put1(atEnd(x), "", L(`${N} ${u(px0)} se ${u(x[4])} par ${up ? "charh" : "gir"} gaya.`, `${N} ${up ? "rose" : "fell"} from ${u(px0)} to ${u(x[4])}.`)); px0 = x[4]; }
+    const px = pxNow(null), nb = s.top - px < px - s.bottom; text(now, moved + (s.top && s.bottom ? L(` ${nb ? "Buy" : "Sell"} ka level ${u(nb ? s.top : s.bottom)} hai, abhi ${u(Math.abs((nb ? s.top : s.bottom) - px))} door.`, ` The ${nb ? "Buy" : "Sell"} level is ${u(nb ? s.top : s.bottom)}, ${u(Math.abs((nb ? s.top : s.bottom) - px))} away.`) : "")); text(P, ""); P.className = "pill"; P.hidden = true;
+  } if (t) P.hidden = false;
+  for (const x of (d.trades || []).slice(0, 3)) { if (!x.exit_time) continue; const at = srv(x.exit_time); if (clk() - at < 864e5) put1(at, tone(x.profit), L(`Trade band hui, ${sg(x.profit, 0)}. `, `Trade closed, ${sg(x.profit, 0)}. `) + (tr(x.result) || "")); }
+  rows.sort((a, c) => c[0] - a[0]); const show = rows.slice(0, 7), B = $("lvB"); while (B.childElementCount > show.length) B.lastChild.remove(); show.forEach(([at, c, x], i) => { let e = B.children[i]; if (!e) B.append(e = el("div", "", el("small"), el("p"))); e.className = c; text(e.firstChild, (kday(at) === kday(clk()) ? "" : kday(at) + ", ") + ktime(at)); text(e.lastChild, x); });
+}
 function stat() { // upar wali line: har safhe par
   if (off || !real) return; const d = data(), px = pxNow(null);
   const wait = !sample && (!real.fresh || Date.now() - real.seen > 9e4), dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, o = isOpen();
@@ -112,7 +144,7 @@ function tickHome() {
   roll($("lA"), big(Lg)); roll($("lB"), big(B, 1)); $("lZ").className = tone(B); text("lAn", all.length ? all.length + (all.length === 1 ? " trade" : " trades") : L("abhi koi trade nahi", "no trades yet")); text("lBn", all.length ? per100(Lg, B) : L("trade ke baad", "after a trade"));
   if (t && R.pnl) { roll(R.pnl, sg(p)); R.pnl.className = "pnl " + tone(p); { const q = Math.round(100 * p / t.risk); text(R.pct, (q > 0 ? "+" : "") + (q || 0) + "%"); } R.pct.className = "pill " + tone(p); text(R.now, usd(pxNow(t))); text(R.for, dur(clk() - srv(t.time))); }
   if (R.sd) { const a = px - s.bottom, b = s.top - px; text(R.sd, a > 0 ? "$" + num(a) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); text(R.bd, b > 0 ? "$" + num(b) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); R.sb.className = a <= b ? "hot" : ""; R.bb.className = b < a ? "hot" : ""; }
-  stat(); think();
+  stat(); think(); feed();
   if (at === 0) candle ? tickCandle() : line();
 }
 function clock() { if (R.end) { const l = Math.max(0, Math.round((R.end - clk()) / 1000)), z = (n) => String(n).padStart(2, "0"); roll(R.cd, z(Math.floor(l / 3600)) + ":" + z(Math.floor(l / 60) % 60) + ":" + z(l % 60), true); R.arc.setAttribute("stroke-dashoffset", Math.min(1, l / 14400)); text(R.hd, l ? L("Agla faisla", "Next decision") : L("Faisla ho raha hai", "Deciding now")); if (l === 0 && !R.asked) { R.asked = 1; setTimeout(load, 6000); } } if (at === 3) seen(); }
