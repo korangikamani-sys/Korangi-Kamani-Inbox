@@ -1,6 +1,6 @@
 // GoldBot: phone alert, aur net na ho to app phir bhi khule
 importScripts("banner.js");
-const V = "goldbot-12", SHELL = ["./", "app.js"], FIXED = ["banner.js", "chart.js", "outfit.woff2", "bull.webp", "bear.webp", "note.webp", "manifest.webmanifest", "icon-192.png", "badge.png"];
+const V = "goldbot-13", SHELL = ["./", "app.js"], FIXED = ["banner.js", "chart.js", "outfit.woff2", "bull.webp", "bear.webp", "note.webp", "manifest.webmanifest", "icon-192.png", "badge.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "no-cache" }))).then(() => Promise.allSettled(FIXED.map((u) => c.add(new Request(u, { cache: "no-cache" }))))))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("goldbot-") && x !== V).map((x) => caches.delete(x)))).then(() => clients.claim())));
 let pageOld = false;

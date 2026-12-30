@@ -83,6 +83,22 @@ function home() {
   });
   list(); tickHome(); clock();
 }
+// Bot ki soch: sirf asli hisaab se (trend ki line, stop, signal, ATR, news). Andaza andaza hi hai, us ka record sath likha hota hai
+function think() {
+  const d = data(), s = d.status, t = s.trade, px = pxNow(null), hide = px == null || s.ema == null || s.top == null || s.bottom == null || s.halted || !isOpen(); $("thk").hidden = hide; if (hide) return;
+  const up = px > s.ema, gap = "$" + num(px - s.ema, 0), line = usd(s.ema, 0), a = s.atr || 0, rows = [], say = (h, x) => rows.push([h, x]);
+  const call = !cn() && !sample && real.calls.find((x) => x.ok == null && x.call), dirUp = call ? call.call > 0 : up, done = cn() ? [] : real.calls.filter((x) => x.ok != null).slice(0, 60), hit = done.filter((x) => x.ok).length;
+  if (t) {
+    const buy = t.side === "BUY", good = buy === up, at0 = (buy ? 1 : -1) * (t.stop - t.entry) * t.lots * oz(), far = "$" + num(pxNow(t) - t.stop, 0), way = buy ? L("upar", "up") : L("neeche", "down");
+    say(L("Trade band kyun nahi ki", "Why the trade is still open"), good ? L(`Bara trend abhi bhi ${way} hai: price trend ki line ${line} se ${gap} ${way} hai. Bot ko lagta hai ye move abhi baaki hai, is liye trade ko chalne de raha hai.`, `The main trend is still ${way}: price is ${gap} ${buy ? "above" : "below"} the trend line at ${line}. The bot expects the move to go on, so it lets the trade run.`) : L(`Price trend ki line ${line} ke doosri taraf aa gayi hai, yani trade kamzor hai. Lekin stop ya ulta signal abhi nahi aaya, is liye bot intezar kar raha hai.`, `Price has crossed the trend line at ${line}, so the trade looks weak. The stop or an opposite signal has not come yet, so the bot is waiting.`));
+    say(L("Kab band karega", "When it will close"), L(`Price ${usd(t.stop)} par aaye (abhi ${far} door), ya 4 ghante ki candle ${usd(buy ? s.bottom : s.top)} ke ${buy ? "neeche" : "upar"} band ho. Stop par natija taqreeban ${sg(at0, 0)} hoga.`, `If price reaches ${usd(t.stop)} (${far} away now), or a 4-hour candle closes ${buy ? "below" : "above"} ${usd(buy ? s.bottom : s.top)}. At the stop the result is about ${sg(at0, 0)}.`));
+  } else say(L("Abhi trade kyun nahi", "Why there is no trade"), L(`Price ${usd(s.bottom)} aur ${usd(s.top)} ke beech hai. Bot tab tak rukta hai jab tak 4 ghante ki candle in se bahar band na ho.`, `Price is between ${usd(s.bottom)} and ${usd(s.top)}. The bot waits until a 4-hour candle closes outside these levels.`));
+  say(L("Andaza: ", "Prediction: ") + (dirUp ? L("upar", "up") : L("neeche", "down")), (call ? L("Agle din ke liye. ", "For the next day. ") : L(`Trend ke hisaab se, price trend ki line ${line} ke ${up ? "upar" : "neeche"} hai. `, `From the trend: price is ${up ? "above" : "below"} the trend line at ${line}. `)) + (done.length ? L(`Pichhle ${done.length} andazon mein se ${hit} sahi nikle, pakki baat nahi.`, `${hit} of the last ${done.length} predictions were right, so it is not certain.`) : L("Is ka record abhi nahi bana, pakki baat nahi.", "No track record yet, so it is not certain.")));
+  if (a) say(L("Kitna hil sakti hai", "How far it can move"), L(`4 ghante mein aam taur par $${num(a, 0)} tak: yani ${usd(px - a, 0)} se ${usd(px + a, 0)} ke beech.`, `Usually up to $${num(a, 0)} in 4 hours: between ${usd(px - a, 0)} and ${usd(px + a, 0)}.`));
+  const n = (real.status.news || []).find((x) => Date.parse(x[0]) > clk() - 18e5); if (n) say(L("Aane wali news", "News ahead"), n[1] + ", " + kfull(Date.parse(n[0])) + L(". Us waqt price achanak kisi bhi taraf ja sakti hai.", ". Price can jump either way around that time."));
+  const p = $("thP"); text(p, dirUp ? L("Upar", "Up") : L("Neeche", "Down")); p.className = "pill " + (dirUp ? "up" : "dn");
+  const B = $("thB"); while (B.childElementCount > rows.length) B.lastChild.remove(); rows.forEach(([a, b], i) => { let e = B.children[i]; if (!e) B.append(e = el("div", "", el("b"), el("p"))); text(e.firstChild, a); text(e.lastChild, b); });
+}
 function stat() { // upar wali line: har safhe par
   if (off || !real) return; const d = data(), px = pxNow(null);
   const wait = !sample && (!real.fresh || Date.now() - real.seen > 9e4), dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, o = isOpen();
@@ -96,7 +112,7 @@ function tickHome() {
   roll($("lA"), big(Lg)); roll($("lB"), big(B, 1)); $("lZ").className = tone(B); text("lAn", all.length ? all.length + (all.length === 1 ? " trade" : " trades") : L("abhi koi trade nahi", "no trades yet")); text("lBn", all.length ? per100(Lg, B) : L("trade ke baad", "after a trade"));
   if (t && R.pnl) { roll(R.pnl, sg(p)); R.pnl.className = "pnl " + tone(p); { const q = Math.round(100 * p / t.risk); text(R.pct, (q > 0 ? "+" : "") + (q || 0) + "%"); } R.pct.className = "pill " + tone(p); text(R.now, usd(pxNow(t))); text(R.for, dur(clk() - srv(t.time))); }
   if (R.sd) { const a = px - s.bottom, b = s.top - px; text(R.sd, a > 0 ? "$" + num(a) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); text(R.bd, b > 0 ? "$" + num(b) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); R.sb.className = a <= b ? "hot" : ""; R.bb.className = b < a ? "hot" : ""; }
-  stat();
+  stat(); think();
   if (at === 0) candle ? tickCandle() : line();
 }
 function clock() { if (R.end) { const l = Math.max(0, Math.round((R.end - clk()) / 1000)), z = (n) => String(n).padStart(2, "0"); roll(R.cd, z(Math.floor(l / 3600)) + ":" + z(Math.floor(l / 60) % 60) + ":" + z(l % 60), true); R.arc.setAttribute("stroke-dashoffset", Math.min(1, l / 14400)); text(R.hd, l ? L("Agla faisla", "Next decision") : L("Faisla ho raha hai", "Deciding now")); if (l === 0 && !R.asked) { R.asked = 1; setTimeout(load, 6000); } } if (at === 3) seen(); }
