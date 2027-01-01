@@ -136,6 +136,17 @@ function stat() { // upar wali line: har safhe par
   const wait = !sample && (!real.fresh || Date.now() - real.seen > 9e4), dead = !sample && !wait && (Date.parse(d.now) - Date.parse(d.status_at) + Date.now() - d.seen) / 1000 > 1200, o = isOpen();
   $("live").className = "live " + (dead ? "bad" : o && !wait ? "on" : ""); text("liveT", wait ? L("Aa raha hai", "Loading") : dead ? L("Bot khamosh hai", "Bot is silent") : o ? "Live, " + nm() + " " + usd(px) : why() === "price" ? L("Price nahi mil rahi", "No price") : L("Market band", "Market closed"));
 }
+// Teeno account ek nazar mein: kul nafa ya nuqsan, phir har market ki khuli trade
+function three() {
+  const box = $("tri"), C = real && real.coins || {}, L3 = [["xau", "Gold", real], ["btc", "Bitcoin", C.btc], ["eth", "Ethereum", C.eth]].filter((x) => x[2] && x[2].status); box.hidden = !!sample || L3.length < 2; if (box.hidden) return;
+  const V = L3.map(([k, n, d]) => { const s = d.status, t = s.trade, mine = k === asset, p = mine && t ? pnl(t) : t ? t.profit : 0; return { k, n, t, now: p, v: s.balance - s.start + p }; }), sum = V.reduce((a, x) => a + x.v, 0);
+  put("tri", [V.map((x) => [x.k, x.t && x.t.side]), asset], (b) => {
+    R3 = { tot: el("div", "tt"), r: {} }; b.replaceChildren(el("div", "hh", el("h2", "", L("Teeno account, kul", "All three accounts")), R3.tot));
+    for (const x of V) { const v = el("strong"), i = sv("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); i.append(sv("path", { d: "M9 5l7 7-7 7" })); const e = el("button", "r", el("span", "", el("b", "", x.n), el("small", "", x.t ? side(x.t) + L(" trade khuli hai", " trade is open") : L("Signal ka intezar", "Waiting for a signal"))), v, i); if (x.k === asset) e.setAttribute("aria-current", "true"); e.addEventListener("click", () => { buzz(8); market(x.k); dots(); $("pos").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }); R3.r[x.k] = v; b.append(e); }
+  });
+  text(R3.tot, sg(sum)); R3.tot.className = "tt " + tone(sum); for (const x of V) { text(R3.r[x.k], sg(x.v)); R3.r[x.k].className = tone(x.v); }
+}
+let R3 = null;
 function tickHome() {
   const d = data(), s = d.status, t = s.trade, p = pnl(t), eq = s.balance + p, day = s.today + (t ? p - t.profit : 0), px = pxNow(null); if (px == null) return;
   roll($("bal"), usd(eq)); text("day", sg(day)); const T = +d.totals.profit + p; text("tot", sg(T) + (T ? " (" + (T < 0 ? "-" : "") + num(100 * T / s.start, 1) + "%)" : ""));
@@ -144,7 +155,7 @@ function tickHome() {
   roll($("lA"), big(Lg)); roll($("lB"), big(B, 1)); $("lZ").className = tone(B); text("lAn", all.length ? all.length + (all.length === 1 ? " trade" : " trades") : L("abhi koi trade nahi", "no trades yet")); text("lBn", all.length ? per100(Lg, B) : L("trade ke baad", "after a trade"));
   if (t && R.pnl) { roll(R.pnl, sg(p)); R.pnl.className = "pnl " + tone(p); { const q = Math.round(100 * p / t.risk); text(R.pct, (q > 0 ? "+" : "") + (q || 0) + "%"); } R.pct.className = "pill " + tone(p); text(R.now, usd(pxNow(t))); text(R.for, dur(clk() - srv(t.time))); }
   if (R.sd) { const a = px - s.bottom, b = s.top - px; text(R.sd, a > 0 ? "$" + num(a) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); text(R.bd, b > 0 ? "$" + num(b) + L(" door", " away") : L(ktime(R.end).replace(":00", "") + " ka intezar", "waiting for " + ktime(R.end).replace(":00", ""))); R.sb.className = a <= b ? "hot" : ""; R.bb.className = b < a ? "hot" : ""; }
-  stat(); think(); feed();
+  $("day").className = tone(day); $("tot").className = tone(T); three(); stat(); think(); feed();
   if (at === 0) candle ? tickCandle() : line();
 }
 function clock() { if (R.end) { const l = Math.max(0, Math.round((R.end - clk()) / 1000)), z = (n) => String(n).padStart(2, "0"); roll(R.cd, z(Math.floor(l / 3600)) + ":" + z(Math.floor(l / 60) % 60) + ":" + z(l % 60), true); R.arc.setAttribute("stroke-dashoffset", Math.min(1, l / 14400)); text(R.hd, l ? L("Agla faisla", "Next decision") : L("Faisla ho raha hai", "Deciding now")); if (l === 0 && !R.asked) { R.asked = 1; setTimeout(load, 6000); } } if (at === 3) seen(); }
